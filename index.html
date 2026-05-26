@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时代邻里 × 钉钉 实施方案 v2.0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f5f6fa; color: #2c3e50; font-size: 14px; }
+
+  .header { background: linear-gradient(135deg, #c0392b 0%, #e74c3c 40%, #e67e22 100%); color: white; padding: 36px 48px 28px; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .header h1 { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+  .header-sub { font-size: 13px; opacity: .85; margin-top: 4px; }
+  .brand { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.15); border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; }
+  .header-meta { display: flex; gap: 24px; margin-top: 12px; flex-wrap: wrap; }
+  .meta-item { background: rgba(255,255,255,.18); border-radius: 6px; padding: 6px 14px; font-size: 12px; }
+  .meta-item span { font-weight: 600; font-size: 13px; }
+
+  .nav { background: white; display: flex; gap: 0; border-bottom: 2px solid #e8eaf0; padding: 0 48px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .nav-tab { padding: 14px 20px; cursor: pointer; font-size: 13px; color: #666; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all .2s; white-space: nowrap; }
+  .nav-tab:hover { color: #c0392b; }
+  .nav-tab.active { color: #c0392b; border-bottom-color: #c0392b; font-weight: 600; }
+
+  .content { padding: 32px 48px; max-width: 1400px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+  .card-title { font-size: 16px; font-weight: 700; color: #2c3e50; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card-title::before { content: ''; width: 4px; height: 18px; background: #c0392b; border-radius: 2px; display: inline-block; }
+
+  .phase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .phase-box { border-radius: 12px; padding: 24px; position: relative; overflow: hidden; }
+  .phase-box.p1 { background: linear-gradient(135deg, #fff5f5, #fff); border: 1.5px solid #f5c6c6; }
+  .phase-box.p2 { background: linear-gradient(135deg, #f0f4ff, #fff); border: 1.5px solid #c6d4f5; }
+  .phase-tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 12px; }
+  .p1 .phase-tag { background: #c0392b; color: white; }
+  .p2 .phase-tag { background: #2563eb; color: white; }
+  .phase-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .phase-deadline { font-size: 12px; color: #888; margin-bottom: 14px; }
+  .goal-list { list-style: none; }
+  .goal-list li { padding: 6px 0; font-size: 13px; display: flex; gap: 8px; align-items: flex-start; border-bottom: 1px dashed #f0f0f0; }
+  .goal-list li:last-child { border-bottom: none; }
+  .goal-list li::before { content: '✦'; color: #c0392b; font-size: 10px; margin-top: 3px; flex-shrink: 0; }
+  .p2 .goal-list li::before { color: #2563eb; }
+
+  .resp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .resp-table th { background: #2c3e50; color: white; padding: 10px 14px; text-align: center; font-weight: 600; }
+  .resp-table th:first-child { text-align: left; border-radius: 8px 0 0 0; }
+  .resp-table th:last-child { border-radius: 0 8px 0 0; }
+  .resp-table td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  .resp-table tr:nth-child(even) td { background: #fafafa; }
+  .resp-table tr:hover td { background: #fff5f5; }
+  .resp-table td:first-child { font-weight: 600; color: #2c3e50; }
+  .resp-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin: 2px; }
+  .tag-dd { background: #fff2e8; color: #d46b08; }
+  .tag-us { background: #f6ffed; color: #389e0d; }
+  .tag-sv { background: #e6f4ff; color: #0958d9; }
+  .tag-co { background: #f9f0ff; color: #722ed1; }
+  .cat-row td { background: #f7f9fc !important; font-weight: 700; color: #c0392b; font-size: 12px; letter-spacing: 1px; }
+  .priority { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 10px; margin-left: 6px; }
+  .pri-must { background: #fff1f0; color: #cf1322; border: 1px solid #ffa39e; }
+  .pri-should { background: #fffbe6; color: #d48806; border: 1px solid #ffe58f; }
+  .pri-could { background: #e6fffb; color: #08979c; border: 1px solid #87e8de; }
+
+  .flow-compare { background: #f8f9fa; border-radius: 6px; padding: 6px 10px; margin-top: 6px; font-size: 11px; line-height: 1.6; }
+  .flow-compare .from { color: #999; }
+  .flow-compare .arrow { color: #c0392b; font-weight: 700; margin: 0 4px; }
+  .flow-compare .to { color: #16a085; font-weight: 600; }
+
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: linear-gradient(#c0392b, #2563eb); border-radius: 2px; }
+  .tl-item { position: relative; margin-bottom: 24px; }
+  .tl-dot { width: 20px; height: 20px; border-radius: 50%; position: absolute; left: -32px; top: 2px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: white; flex-shrink: 0; }
+  .tl-dot.red { background: #c0392b; }
+  .tl-dot.blue { background: #2563eb; }
+  .tl-dot.gray { background: #95a5a6; }
+  .tl-content { background: white; border-radius: 10px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .tl-phase { font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+  .tl-phase.red { color: #c0392b; }
+  .tl-phase.blue { color: #2563eb; }
+  .tl-title { font-size: 14px; font-weight: 700; color: #2c3e50; margin-bottom: 4px; }
+  .tl-period { font-size: 11px; color: #888; margin-bottom: 10px; }
+  .tl-tasks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tl-task { font-size: 11px; padding: 3px 8px; background: #f5f6fa; border-radius: 4px; color: #555; }
+  .tl-deliverable { margin-top: 8px; font-size: 11px; color: #c0392b; }
+
+  .tl-grid { display: grid; grid-template-columns: 80px repeat(6, 1fr); gap: 2px; font-size: 12px; }
+  .tl-header { background: #2c3e50; color: white; padding: 8px 10px; text-align: center; font-weight: 700; border-radius: 4px; }
+  .tl-label { background: #f5f6fa; padding: 8px 10px; font-weight: 600; color: #555; display: flex; align-items: center; border-radius: 4px; font-size: 11px; }
+  .tl-cell { padding: 4px; border-radius: 4px; min-height: 36px; }
+  .tl-bar { border-radius: 4px; padding: 5px 8px; font-size: 11px; color: white; font-weight: 500; line-height: 1.3; }
+  .bar-dd { background: #e67e22; }
+  .bar-us { background: #c0392b; }
+  .bar-co { background: #8e44ad; }
+  .bar-sv { background: #2980b9; }
+  .bar-wx { background: #059669; }
+  .tl-month { background: #ecf0f1; padding: 6px 10px; text-align: center; font-weight: 700; color: #2c3e50; border-radius: 4px; }
+  .milestone { display: inline-block; background: #c0392b; color: white; border-radius: 3px; padding: 2px 6px; font-size: 10px; font-weight: 700; }
+
+  .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .risk-card { border-radius: 10px; padding: 16px; border-left: 4px solid; }
+  .risk-card.high { background: #fff1f0; border-color: #cf1322; }
+  .risk-card.mid { background: #fffbe6; border-color: #d48806; }
+  .risk-card.low { background: #e6fffb; border-color: #08979c; }
+  .risk-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .risk-level { font-size: 10px; padding: 1px 6px; border-radius: 10px; }
+  .high .risk-level { background: #cf1322; color: white; }
+  .mid .risk-level { background: #d48806; color: white; }
+  .low .risk-level { background: #08979c; color: white; }
+  .risk-desc { font-size: 12px; color: #666; line-height: 1.6; }
+  .risk-action { font-size: 11px; color: #333; margin-top: 6px; font-weight: 600; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
+
+  .footer { text-align: center; padding: 24px; color: #aaa; font-size: 12px; }
+
+  /* Scene panorama table */
+  .scene-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .scene-tbl th { background: #f8f9fb; font-weight: 600; color: #6b7280; padding: 10px 14px; text-align: left; border-bottom: 2px solid #e5e7eb; white-space: nowrap; }
+  .scene-tbl td { padding: 10px 14px; border-bottom: 1px solid #e5e7eb; vertical-align: top; line-height: 1.6; }
+  .scene-tbl tr:last-child td { border-bottom: none; }
+  .scene-tbl tr:hover td { background: #fafafa; }
+  .bdg { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .bdg-p1 { background: #fde8e7; color: #e63329; }
+  .bdg-p2 { background: #eaf1fd; color: #1a6fe6; }
+  .bdg-ai-h { background: #fef3c7; color: #92400e; }
+  .bdg-ai-m { background: #e6f6ee; color: #18a058; }
+  .bdg-ai-l { background: #f3f4f6; color: #6b7280; }
+  .bdg-sys  { background: #f0ebf9; color: #7b5ea7; }
+  .scene-domain { font-size: 16px; font-weight: 700; color: #2c3e50; padding-left: 12px; border-left: 4px solid #c0392b; margin: 28px 0 14px; }
+  .scene-domain:first-of-type { margin-top: 0; }
+  .scene-wrap { background: white; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.06); overflow: hidden; margin-bottom: 20px; }
+
+  @media (max-width: 900px) {
+    .content { padding: 16px; }
+    .phase-grid, .risk-grid { grid-template-columns: 1fr; }
+    .nav { padding: 0 16px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>时代邻里 × 钉钉 · 智能协同平台实施方案</h1>
+      <div class="header-sub">全面接入钉钉AI（悟空）· 企微协同全链路 · 含任务分工与场景说明</div>
+    </div>
+    <div class="brand">🏢 时代邻里 &nbsp;×&nbsp; 🔔 钉钉 &nbsp;×&nbsp; 🤖 悟空AI &nbsp;×&nbsp; 💬 企微</div>
+  </div>
+  <div class="header-meta">
+    <div class="meta-item">一期目标 <span>2026年11月上线</span></div>
+    <div class="meta-item">总工期 <span>约24周</span></div>
+    <div class="meta-item">当前阶段 <span>方案确认中</span></div>
+    <div class="meta-item">版本 <span>v2.0 调整版</span></div>
+    <div class="meta-item">更新日期 <span>2026年5月</span></div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-tab active" onclick="showSection('goals')">📌 目标体系</div>
+  <div class="nav-tab" onclick="showSection('tasks')">📋 任务分工矩阵</div>
+  <div class="nav-tab" onclick="showSection('scenetable')">🎯 业务场景全景</div>
+  <div class="nav-tab" onclick="showSection('timeline')">📅 实施路径</div>
+  <div class="nav-tab" onclick="showSection('risks')">⚠️ 风险与前提</div>
+</div>
+
+<div class="content">
+
+  <!-- ===== SECTION: 目标体系 ===== -->
+  <div id="goals" class="section active">
+    <div class="phase-grid">
+      <div class="phase-box p1">
+        <div class="phase-tag">一期 · 2026年11月</div>
+        <div class="phase-title">统一协同底座 · 钉钉AI全面落地 · 企微打通</div>
+        <div class="phase-deadline">目标周期：2026年6月 → 2026年11月（约24周）</div>
+        <ul class="goal-list">
+          <li><strong>协同底座：</strong>内部沟通、工作台、会议、文档、知识库全部迁移至钉钉平台，替代现有碎片化工具</li>
+          <li><strong>系统打通：</strong>HR人事、OA流程、财务报销、合同管理、报表系统实现单点登录（SSO）入口整合，无需多次登录</li>
+          <li><strong>钉钉AI（悟空）全面落地：</strong>以悟空AI为核心，配置财务报表问数、请款报销辅助、合同提报起草、制度文件查询等全场景技能；充分调用钉钉原生AI能力，减少员工频繁进入后台系统</li>
+          <li><strong>企微协同运营（重点）：</strong>打通企微（对客侧）与钉钉（内部侧）数据通路，覆盖私域运营、营销推送、渠道管理、客户协同；工单闭环以 Option B（中台转发）为一期基线，Option C（全量API）为二期目标</li>
+          <li><strong>人员与权限：</strong>组织架构与HR系统同步，权限体系统一管理，安全合规</li>
+        </ul>
+      </div>
+      <div class="phase-box p2">
+        <div class="phase-tag">二期 · 展望</div>
+        <div class="phase-title">全域AI化，一线员工无需直接操作管理系统</div>
+        <div class="phase-deadline">预期启动：2027年Q1（一期稳定后）</div>
+        <ul class="goal-list">
+          <li><strong>全域智能体：</strong>悟空覆盖所有业务场景，跨系统数据打通与语义问答</li>
+          <li><strong>一线操作免登：</strong>物业、保安、维修等一线员工日常操作（报事、考勤、巡检）无需登录任何后台，通过对话完成</li>
+          <li><strong>主动推送与预警：</strong>AI主动推送任务、异常预警、报表摘要，减少人工查询</li>
+          <li><strong>企微深度融合（Option C）：</strong>企微与钉钉全量API直连，客户互动数据与内部系统实时共享，悟空AI辅助客户分流与处理建议</li>
+          <li><strong>数据智能：</strong>跨系统数据汇聚，支持管理层自然语言问数与分析</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">一期核心成功指标（可量化验收）</div>
+      <table class="resp-table">
+        <thead>
+          <tr>
+            <th style="width:22%">指标维度</th>
+            <th style="width:30%">具体指标</th>
+            <th style="width:25%">验收标准</th>
+            <th>负责方</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>平台迁移</td><td>日活/周活用户占比</td><td>上线3个月内日活≥80%员工</td><td><span class="resp-tag tag-us">时代邻里</span></td></tr>
+          <tr><td>SSO打通</td><td>已接入的管理系统数量</td><td>HR/OA/财务/合同/报表≥5套系统</td><td><span class="resp-tag tag-co">协同</span></td></tr>
+          <tr><td>悟空AI使用率</td><td>财务/合同/知识库场景悟空辅助完成比例</td><td>目标场景悟空辅助率≥60%</td><td><span class="resp-tag tag-co">协同</span></td></tr>
+          <tr><td>知识库</td><td>文档迁移覆盖率</td><td>核心制度文件100%入库，可被悟空检索</td><td><span class="resp-tag tag-us">时代邻里</span></td></tr>
+          <tr><td>企微协同</td><td>工单Option B通路</td><td>企微→钉钉工单自动流转上线，覆盖品质/客服主要渠道</td><td><span class="resp-tag tag-co">协同</span></td></tr>
+          <tr><td>稳定性</td><td>系统可用率</td><td>月度可用率≥99.5%</td><td><span class="resp-tag tag-dd">钉钉</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== SECTION: 任务分工矩阵 ===== -->
+  <div id="tasks" class="section">
+    <div class="legend">
+      <strong>分工图例：</strong>
+      <div class="legend-item"><span class="resp-tag tag-dd">钉钉</span> 钉钉负责/提供</div>
+      <div class="legend-item"><span class="resp-tag tag-us">时代邻里</span> 我方负责</div>
+      <div class="legend-item"><span class="resp-tag tag-sv">系统厂家</span> 原系统厂家配合</div>
+      <div class="legend-item"><span class="resp-tag tag-co">协同</span> 多方协同</div>
+      <div class="legend-item"><span class="priority pri-must">必做</span> 一期必须</div>
+      <div class="legend-item"><span class="priority pri-should">应做</span> 一期应完成</div>
+      <div class="legend-item"><span class="priority pri-could">二期</span> 二期目标</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">任务分工总矩阵</div>
+      <table class="resp-table">
+        <thead>
+          <tr>
+            <th style="width:20%">任务项</th>
+            <th style="width:28%">具体工作内容</th>
+            <th style="width:10%">优先级</th>
+            <th style="width:12%">主责方</th>
+            <th style="width:30%">配合方及说明</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr class="cat-row"><td colspan="5">A. 环境部署与账号体系</td></tr>
+          <tr>
+            <td>A1 钉钉专属版开通</td>
+            <td>开通企业专属版钉钉，配置安全域、IP白名单、数据隔离</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 提供企业信息、域名、安全需求；<span class="resp-tag tag-dd">钉钉</span> 完成配置</td>
+          </tr>
+          <tr>
+            <td>A2 组织架构导入</td>
+            <td>将时代邻里全公司组织架构（部门/岗位/汇报关系）导入钉钉</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 提供组织架构数据；<span class="resp-tag tag-sv">系统厂家</span>（HR）提供接口；<span class="resp-tag tag-dd">钉钉</span> 配置同步规则</td>
+          </tr>
+          <tr>
+            <td>A3 通讯录与HR系统同步</td>
+            <td>钉钉通讯录与HR系统双向实时同步（入职/离职/调岗自动更新）</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span> 提供HR系统API；<span class="resp-tag tag-dd">钉钉</span> 提供同步方案；<span class="resp-tag tag-us">时代邻里</span> 测试验收</td>
+          </tr>
+          <tr>
+            <td>A4 权限体系设计</td>
+            <td>管理员权限、数据权限、应用使用权限按岗位角色分级配置</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 提供权限配置能力和建议方案；<span class="resp-tag tag-us">时代邻里</span> IT/HR确认权限矩阵</td>
+          </tr>
+
+          <tr class="cat-row"><td colspan="5">B. 协同底座建设</td></tr>
+          <tr>
+            <td>B1 统一工作台搭建</td>
+            <td>定制化首页工作台，整合常用应用入口（内部+外部系统快捷访问）</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 提供应用清单和布局需求；<span class="resp-tag tag-dd">钉钉</span> 完成配置</td>
+          </tr>
+          <tr>
+            <td>B2 即时沟通规范</td>
+            <td>企业IM使用规范（群聊分类、命名规则、机器人配置）、替代微信群</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 提供群管理工具；<span class="resp-tag tag-us">时代邻里</span> 行政/IT制定并推行规范</td>
+          </tr>
+          <tr>
+            <td>B3 视频会议对接</td>
+            <td>会议室系统与钉钉视频会议打通，支持一键入会、会议纪要自动生成</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span>（会议室硬件）配合对接；<span class="resp-tag tag-us">时代邻里</span> 提供硬件清单</td>
+          </tr>
+          <tr>
+            <td>B4 文档与知识库建设</td>
+            <td>制度文件、SOP、培训材料迁移至钉钉知识库；建立文档分类结构和维护责任</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 提供批量导入工具；各业务部门负责本领域文档整理</td>
+          </tr>
+          <tr>
+            <td>B5 悟空知识库接入</td>
+            <td>钉钉悟空AI可检索知识库、文档、会议纪要内容，回答内部制度、流程类问题；确认悟空可访问的数据范围和知识源覆盖</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 负责知识库内容质量和分类；<span class="resp-tag tag-dd">钉钉</span> 配置悟空知识源及访问边界</td>
+          </tr>
+          <tr>
+            <td>B6 工作待办聚合</td>
+            <td>各系统审批待办、任务通知统一推送至钉钉工作台，支持悟空提醒和催办</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span> 提供推送接口；<span class="resp-tag tag-dd">钉钉</span> 提供消息集成方案；<span class="resp-tag tag-us">时代邻里</span> 统筹协调</td>
+          </tr>
+
+          <tr class="cat-row"><td colspan="5">C. 管理系统单点登录与集成</td></tr>
+          <tr>
+            <td>C1 SSO统一登录</td>
+            <td>以钉钉账号为主账号，接入HR、OA、财务、合同、报表系统的单点登录</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span>（各系统）提供SAML/OAuth接口；<span class="resp-tag tag-dd">钉钉</span> 提供身份中台；<span class="resp-tag tag-us">时代邻里</span> IT统筹</td>
+          </tr>
+          <tr>
+            <td>C2 HR系统对接</td>
+            <td>钉钉与HR系统双向同步：组织架构、考勤数据、假期余额等</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 提供标准API；<span class="resp-tag tag-sv">系统厂家</span> 开发对接；<span class="resp-tag tag-us">时代邻里</span> 验收测试</td>
+          </tr>
+          <tr>
+            <td>C3 OA审批流迁移</td>
+            <td>将常用OA审批流（请假/报销/用印/采购等）迁移至钉钉原生审批或保留原系统+钉钉通知</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 提供审批设计工具；<span class="resp-tag tag-sv">系统厂家</span>（OA）配合数据迁移；<span class="resp-tag tag-us">时代邻里</span> 各业务部门梳理流程</td>
+          </tr>
+          <tr>
+            <td>C4 财务系统集成</td>
+            <td>钉钉工作台内嵌财务系统快捷入口；悟空所需的报表数据接口打通（支持问数功能）</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span>（财务）提供H5/Webview页面及数据查询API；<span class="resp-tag tag-dd">钉钉</span> 配置免登接入</td>
+          </tr>
+          <tr>
+            <td>C5 合同系统集成</td>
+            <td>合同查询、状态跟踪在钉钉内可查；悟空合同技能所需接口打通</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span> 提供合同状态查询接口和提报提交API；<span class="resp-tag tag-dd">钉钉</span> 配置悟空技能</td>
+          </tr>
+          <tr>
+            <td>C6 报表数据集成</td>
+            <td>核心经营报表（收缴率、出租率、项目指标）在钉钉内可查询和推送；作为悟空报表问数的数据源</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span>（报表平台）提供API；<span class="resp-tag tag-us">时代邻里</span> 数据团队对接；<span class="resp-tag tag-dd">钉钉</span> 配置数据可视化</td>
+          </tr>
+
+          <tr class="cat-row"><td colspan="5">D. 悟空AI场景配置</td></tr>
+          <tr>
+            <td>D1 悟空企业版开通</td>
+            <td>开通悟空企业版，配置大模型、安全策略、数据访问范围、组织级知识源</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 确认数据安全范围、AI使用策略及知识源覆盖边界</td>
+          </tr>
+          <tr>
+            <td>D2 悟空财务场景技能配置</td>
+            <td>配置悟空财务专属技能：①拍票识别自动填写报销单 ②请款申请对话式操作 ③经营报表/预算数据自然语言问数；与财务系统数据接口打通</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 提供悟空技能配置框架；<span class="resp-tag tag-us">时代邻里</span> 提供业务规则和验收标准；<span class="resp-tag tag-sv">系统厂家</span>（财务）提供数据查询接口</td>
+          </tr>
+          <tr>
+            <td>D3 悟空合同场景技能配置</td>
+            <td>配置悟空合同专属技能：①合同提报要素辅助填写 ②合同审批状态实时查询 ③合同到期自动提醒；与合同管理系统接口打通</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 悟空技能配置；<span class="resp-tag tag-sv">系统厂家</span>（合同系统）提供状态查询及提报接口；<span class="resp-tag tag-us">时代邻里</span> 业务验收</td>
+          </tr>
+          <tr>
+            <td>D4 审批流程AI催办</td>
+            <td>悟空主动提醒待审批事项，支持对话式追踪审批进度、查询审批历史</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 配置提醒规则；<span class="resp-tag tag-dd">钉钉</span> 提供悟空工具开放接口</td>
+          </tr>
+          <tr>
+            <td>D5 制度文件知识库问答</td>
+            <td>员工可向悟空提问内部规章制度，基于知识库精准回答并引用来源；需确认悟空知识源覆盖全部业务领域文档</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 负责知识库内容建设和持续更新；<span class="resp-tag tag-dd">钉钉</span> 确认知识库API覆盖范围</td>
+          </tr>
+          <tr>
+            <td>D6 会议纪要AI生成</td>
+            <td>会议录音自动转文字，AI提炼决议、Action Items并分发；重要纪要自动归档至知识库</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 推动使用习惯建立；制定纪要归档分类规则</td>
+          </tr>
+          <tr>
+            <td>D7 一线员工悟空操作</td>
+            <td>物业人员通过悟空对话完成报事、巡检记录，无需登录业务系统后台</td>
+            <td><span class="priority pri-could">二期</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td>需等业务系统完成API开放；<span class="resp-tag tag-sv">系统厂家</span>（物业系统）配合；<span class="resp-tag tag-dd">钉钉</span> 提供悟空工具调用能力</td>
+          </tr>
+
+          <tr class="cat-row"><td colspan="5">E. 企微协同运营（对客 × 私域 × 渠道）</td></tr>
+          <tr>
+            <td>E1 企微 × 钉钉基础数据通路（Option B）</td>
+            <td>以物业系统中台为桥接，建立企微↔钉钉数据连接：企微对客事件（报事/投诉/咨询）→中台→钉钉内部工单自动创建与分配→处理完成→中台回传→企微自动通知客户</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span>（物业中台）建设转发机制；<span class="resp-tag tag-dd">钉钉</span> 提供任务/消息API；<span class="resp-tag tag-us">时代邻里</span> IT统筹；待一期验证后评估Option C升级可行性</td>
+          </tr>
+          <tr>
+            <td>E2 私域客户运营（企微）</td>
+            <td>配置企微客户SCRM能力：业主/租户客户标签分层管理、互动历史记录、个性化跟进计划；客户档案与物业系统同步，为精准运营提供数据基础</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span>（内部活动计划与审批协同）；<span class="resp-tag tag-sv">系统厂家</span>（物业档案系统）提供客户数据</td>
+          </tr>
+          <tr>
+            <td>E3 营销推送与活动运营</td>
+            <td>通过企微精准推送：物业费续费提醒、社区活动通知、节假日关怀、满意度调查；推送内容由钉钉内部协同审批后发出，确保合规与质量控制</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 提供内容审批工作流；企微群发/模板消息API；<span class="resp-tag tag-us">时代邻里</span> 营销团队执行</td>
+          </tr>
+          <tr>
+            <td>E4 渠道运营协同</td>
+            <td>经纪人/合作渠道通过企微完成带看预约、客户跟进记录、成交确认；关键节点（带看/成交）自动推送至钉钉内部（佣金待发/销售日报）；渠道数据汇入钉钉经营看板</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-co">协同</span></td>
+            <td><span class="resp-tag tag-sv">系统厂家</span>（CRM/销售报表）提供渠道数据接口；<span class="resp-tag tag-us">时代邻里</span> 销售/渠道部门配合</td>
+          </tr>
+          <tr>
+            <td>E5 客户协同（跨端闭环）</td>
+            <td>客服/品质人员在企微受理客户诉求→通过Option B自动推送至钉钉对应工单→内部处理→结果回传企微告知客户；全流程数字化追踪处理时效</td>
+            <td><span class="priority pri-should">应做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td>物业系统中台（转发机制）；<span class="resp-tag tag-dd">钉钉</span> 任务API；<span class="resp-tag tag-us">时代邻里</span> 品质/客服部门主导运营</td>
+          </tr>
+          <tr>
+            <td>E6 深度API集成（Option C）</td>
+            <td>在Option B验证成熟后升级：企微与钉钉全量API直连，实时双向数据同步；悟空AI辅助客户分流与处理建议；客户画像与内部经营数据融合分析</td>
+            <td><span class="priority pri-could">二期</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td>需腾讯企微和钉钉分别开放深度API；一期结束后评估技术可行性与商务条件</td>
+          </tr>
+
+          <tr class="cat-row"><td colspan="5">F. 培训与推广</td></tr>
+          <tr>
+            <td>F1 管理员培训</td>
+            <td>IT管理员、HR管理员钉钉后台操作培训</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span> 安排人员参与</td>
+          </tr>
+          <tr>
+            <td>F2 全员使用培训</td>
+            <td>分批次对各部门用户培训（基础功能+悟空AI功能+企微协同），配套操作手册</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td><span class="resp-tag tag-dd">钉钉</span> 提供培训材料和讲师支持（初期）</td>
+          </tr>
+          <tr>
+            <td>F3 推广与习惯养成</td>
+            <td>制定迁移计划（关闭旧工具时间表），激励机制，持续推广；管理层带头使用</td>
+            <td><span class="priority pri-must">必做</span></td>
+            <td><span class="resp-tag tag-us">时代邻里</span></td>
+            <td>行政/HR主导；<strong>管理层必须带头</strong>，旧工具（微信群/原OA）明确下线时间表</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== SECTION: 业务场景全景 ===== -->
+  <div id="scenetable" class="section">
+
+    <div class="card" style="margin-bottom:20px;padding:16px 24px;">
+      <div style="font-size:13px;color:#555;line-height:1.8;">
+        涵盖 <strong>10 大业务域</strong>，每行标注期次（一期/二期）、核心能力与操作流程、悟空AI介入点及AI优先级。
+        关键场景附 <span style="color:#c0392b;font-weight:600;">现状 → 目标</span> 对比，便于向业务部门说明改变。
+      </div>
+    </div>
+
+    <div class="scene-domain">一、沟通协作类</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr><td>内部IM &amp; 群组管理</td><td><span class="bdg bdg-p1">一期</span></td><td>部门群/项目群/公告推送</td><td>悟空摘要未读消息、智能回复草稿</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>视频会议 &amp; 会议室预订</td><td><span class="bdg bdg-p1">一期</span></td><td>在线会议、会议室资源管理</td><td>悟空自动生成会议纪要、提取待办事项</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>在线文档协作</td><td><span class="bdg bdg-p1">一期</span></td><td>多人编辑、版本管理、评论</td><td>悟空辅助撰写/润色、内容总结</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>工作公告 &amp; 通知中心</td><td><span class="bdg bdg-p1">一期</span></td><td>全员/定向推送、已读统计</td><td>悟空起草通知内容</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>日程 &amp; 任务管理</td><td><span class="bdg bdg-p1">一期</span></td><td>个人/团队日程、DING提醒</td><td>悟空智能规划日程冲突、自动跟进逾期任务</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">二、企微私域运营类（新增）</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>私域客户分层运营</td>
+          <td><span class="bdg bdg-p1">一期</span></td>
+          <td>业主/租户标签分层、互动记录、客户档案与物业系统同步</td>
+          <td>悟空辅助客户画像分析、生成跟进建议</td>
+          <td><span class="bdg bdg-ai-m">中</span></td>
+        </tr>
+        <tr>
+          <td>营销推送与活动运营</td>
+          <td><span class="bdg bdg-p1">一期</span></td>
+          <td>续费提醒/活动通知/节日关怀精准触达；内容经钉钉内部审批后发出</td>
+          <td>悟空辅助撰写推送文案、受众圈选建议</td>
+          <td><span class="bdg bdg-ai-m">中</span></td>
+        </tr>
+        <tr>
+          <td>渠道运营协同</td>
+          <td><span class="bdg bdg-p1">一期</span></td>
+          <td>经纪人带看/成交确认通过企微完成；成交数据自动同步钉钉经营看板和佣金待发</td>
+          <td>悟空播报渠道日报、异常线索提醒</td>
+          <td><span class="bdg bdg-ai-m">中</span></td>
+        </tr>
+        <tr>
+          <td>客户投诉→内部工单闭环（Option B）</td>
+          <td><span class="bdg bdg-p1">一期</span></td>
+          <td>企微受理投诉→物业中台→钉钉工单自动创建→处理→企微回复全链路
+            <div class="flow-compare">
+              <span class="from">现状：客服手动记录、内部群通知协调</span><span class="arrow">→</span>
+              <span class="to">企微受理 → 中台转发 → 钉钉工单自动分配 → 处理完毕 → 自动回复客户</span>
+            </div>
+          </td>
+          <td>悟空分析投诉热点、生成处理话术建议</td>
+          <td><span class="bdg bdg-ai-h">高</span></td>
+        </tr>
+        <tr>
+          <td>深度API集成（Option C）</td>
+          <td><span class="bdg bdg-p2">二期</span></td>
+          <td>企微与钉钉全量API直连，实时双向数据同步，客户画像融合</td>
+          <td>悟空AI辅助客户分流与处理决策</td>
+          <td><span class="bdg bdg-ai-h">高</span></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">三、人事管理类</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr><td>组织架构同步</td><td><span class="bdg bdg-p1">一期</span></td><td>HR系统 ↔ 钉钉通讯录双向实时同步</td><td>—</td><td><span class="bdg bdg-ai-l">低</span></td></tr>
+        <tr><td>入转调离流程</td><td><span class="bdg bdg-p1">一期</span></td><td>入职/转岗/离职审批一键发起，账号权限自动联动</td><td>悟空协助填写申请、查询流程状态</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>考勤打卡 &amp; 排班</td><td><span class="bdg bdg-p1">一期</span></td><td>移动打卡、异常预警、班次管理</td><td>悟空查询个人出勤/余假、异常原因分析</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>薪酬查询 &amp; 发放通知</td><td><span class="bdg bdg-p1">一期</span></td><td>工资条推送、薪酬异议申报</td><td>悟空解读薪酬明细、回答常见问题</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>人才盘点 &amp; 绩效管理</td><td><span class="bdg bdg-p1">一期</span></td><td>九宫格盘点、绩效结果录入、排名</td><td>悟空生成盘点报告摘要、绩效改进建议</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>招聘协同管理</td><td><span class="bdg bdg-p2">二期</span></td><td>简历流转、面试安排、offer发放</td><td>悟空筛选简历、生成面试评价反馈</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>培训学习管理</td><td><span class="bdg bdg-p2">二期</span></td><td>课程发布、学习进度追踪、考试</td><td>悟空推送个性化学习内容、生成培训摘要</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">四、财务管理类</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>费用报销 &amp; 请款</td>
+          <td><span class="bdg bdg-p1">一期</span></td>
+          <td>发起→审批→到账全链路，钉钉悟空对话完成
+            <div class="flow-compare">
+              <span class="from">现状：登录财务系统手动多步骤填写</span><span class="arrow">→</span>
+              <span class="to">📷 拍照上传 → 悟空识别金额/科目 → 自动填单 → 对话确认 → 提交审批 → 到账</span>
+            </div>
+          </td>
+          <td>悟空拍票识别自动填单、校验金额/科目</td>
+          <td><span class="bdg bdg-ai-h">高</span></td>
+        </tr>
+        <tr><td>预算查询 &amp; 管控</td><td><span class="bdg bdg-p1">一期</span></td><td>实时余额查询、超预算拦截预警</td><td>悟空自然语言问数（"本月还有多少预算"）</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr>
+          <td>财务报表查阅</td>
+          <td><span class="bdg bdg-p1">一期</span></td>
+          <td>利润表/资产负债表嵌入工作台
+            <div class="flow-compare">
+              <span class="from">现状：登录报表系统逐项查询，需专人导出</span><span class="arrow">→</span>
+              <span class="to">悟空对话直接获取："上月各项目收缴率""Q2预算执行情况"</span>
+            </div>
+          </td>
+          <td>悟空解读报表、生成摘要播报、标注异常点</td>
+          <td><span class="bdg bdg-ai-h">高</span></td>
+        </tr>
+        <tr><td>收缴率监控 &amp; 催收</td><td><span class="bdg bdg-p1">一期</span></td><td>各项目收缴进度实时看板</td><td>悟空自动生成催收话术、发送提醒通知</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>资金计划 &amp; 付款申请</td><td><span class="bdg bdg-p2">二期</span></td><td>付款计划录入、银行对接</td><td>悟空自动整合待付清单、预测资金缺口</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>成本分摊 &amp; 项目核算</td><td><span class="bdg bdg-p2">二期</span></td><td>按项目/楼盘维度核算</td><td>悟空生成成本分析报告、环比预警</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">五、合同管理类</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>合同起草 &amp; 提报</td>
+          <td><span class="bdg bdg-p1">一期</span></td>
+          <td>模板选择→要素填写→提交，悟空对话完成
+            <div class="flow-compare">
+              <span class="from">现状：登录合同系统逐字段手动填写</span><span class="arrow">→</span>
+              <span class="to">描述合同场景 → 悟空补充要素 → 生成草稿 → 确认后提交审批</span>
+            </div>
+          </td>
+          <td>悟空辅助填写关键条款、异常条款风险提示</td>
+          <td><span class="bdg bdg-ai-h">高</span></td>
+        </tr>
+        <tr><td>合同审批 &amp; 进度查询</td><td><span class="bdg bdg-p1">一期</span></td><td>多级审批、短信通知</td><td>悟空实时查询审批进度（"我提的XX合同到哪了"）、提醒待审</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>合同台账查询</td><td><span class="bdg bdg-p1">一期</span></td><td>按供应商/项目/状态查询</td><td>悟空自然语言查询（"XX供应商有哪些在执行合同"）</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>合同到期预警 &amp; 续签</td><td><span class="bdg bdg-p2">二期</span></td><td>续签提醒、自动发起续签流程</td><td>悟空主动推送预警、起草续签申请（提前60天）</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>供应商履约评级</td><td><span class="bdg bdg-p2">二期</span></td><td>履约情况评分、黑名单管理</td><td>悟空汇总履约评价、生成综合评级报告</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">六、流程审批类</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr><td>统一审批工作台</td><td><span class="bdg bdg-p1">一期</span></td><td>所有待审汇聚，支持移动端审批</td><td>悟空读取待审清单、协助撰写审批意见</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>行政办公申请（用章/用车/采购）</td><td><span class="bdg bdg-p1">一期</span></td><td>标准表单、自动路由审批人</td><td>悟空引导发起、查询审批进度</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>工程报修 &amp; 工单流转</td><td><span class="bdg bdg-p1">一期</span></td><td>报修→派单→验收闭环管理</td><td>悟空自动派单建议、生成完工报告</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>加班 &amp; 调休申请</td><td><span class="bdg bdg-p1">一期</span></td><td>移动端发起、余假实时更新</td><td>悟空查询假期余额、自动填写申请</td><td><span class="bdg bdg-ai-l">低</span></td></tr>
+        <tr><td>项目立项 &amp; 变更审批</td><td><span class="bdg bdg-p2">二期</span></td><td>大项目全生命周期管控</td><td>悟空生成立项报告摘要、风险分析</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">七、品质管理类</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>对客工单闭环（企微→钉钉，Option B）</td>
+          <td><span class="bdg bdg-p1">一期</span></td>
+          <td>业主企微报事→中台→钉钉工单→处理→企微回通知全链路
+            <div class="flow-compare">
+              <span class="from">现状：人工电话接报、微信群转发处理</span><span class="arrow">→</span>
+              <span class="to">业主企微报事 → 物业中台 → 钉钉工单自动创建 → 处理人接单 → 完工回传 → 企微自动通知业主</span>
+            </div>
+          </td>
+          <td>悟空分析投诉热点、生成周报摘要</td>
+          <td><span class="bdg bdg-ai-h">高</span></td>
+        </tr>
+        <tr><td>现场巡检 &amp; 品质打分</td><td><span class="bdg bdg-p1">一期</span></td><td>移动端拍照上传、评分标准化、多项目对比</td><td>悟空汇总各项目得分、生成排名报告</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>投诉处理跟踪闭环</td><td><span class="bdg bdg-p1">一期</span></td><td>投诉→处理→回访全流程数字化追踪</td><td>悟空催办超期工单、生成处理话术建议</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>品质考核 &amp; 公示</td><td><span class="bdg bdg-p1">一期</span></td><td>月度评分汇总、项目排名公示</td><td>悟空生成考核通报文稿</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>满意度调研 &amp; NPS分析</td><td><span class="bdg bdg-p2">二期</span></td><td>问卷发放、NPS计算、趋势分析</td><td>悟空生成满意度分析报告、改进建议</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>AI图像识别巡检辅助</td><td><span class="bdg bdg-p2">二期</span></td><td>照片自动识别问题点并分类</td><td>悟空视觉模型识别脏乱差/损坏问题</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">八、知识管理类</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr><td>企业制度 &amp; SOP知识库</td><td><span class="bdg bdg-p1">一期</span></td><td>结构化存储、权限分级、全文检索</td><td>悟空语义检索问答（"请款流程是什么"）</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>培训资料沉淀 &amp; 管理</td><td><span class="bdg bdg-p1">一期</span></td><td>视频/文档/考题统一管理</td><td>悟空生成培训摘要、智能出题</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>会议纪要归档</td><td><span class="bdg bdg-p1">一期</span></td><td>重要会议纪要自动归档至知识库</td><td>悟空自动生成纪要、提取决议与Action Items</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>新员工入职引导FAQ</td><td><span class="bdg bdg-p2">二期</span></td><td>自助查阅制度、入职必读打包</td><td>悟空全程陪伴引导、智能FAQ问答机器人</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">九、项目运营管理类</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力 / 操作流程</th><th style="width:30%">悟空AI介入点</th><th>AI优先级</th></tr></thead>
+      <tbody>
+        <tr><td>项目经营看板（数据大屏）</td><td><span class="bdg bdg-p1">一期</span></td><td>收缴率/出租率/客满意度实时呈现</td><td>悟空播报经营日报、异常预警分析</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+        <tr><td>跨项目任务协同</td><td><span class="bdg bdg-p1">一期</span></td><td>总部派发任务→项目追踪→逾期上升</td><td>悟空催办逾期任务、生成进度摘要</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>招商运营 &amp; 线索跟进</td><td><span class="bdg bdg-p2">二期</span></td><td>招商线索管理、开业筹备任务</td><td>悟空撰写招商话术、跟进节点提醒</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>能耗 &amp; 设备管理</td><td><span class="bdg bdg-p2">二期</span></td><td>水电气抄表、设备台账、保养计划</td><td>悟空异常能耗预警分析、生成保养工单</td><td><span class="bdg bdg-ai-m">中</span></td></tr>
+        <tr><td>一线员工零登录操作</td><td><span class="bdg bdg-p2">二期</span></td><td>物业员工通过悟空对话提交日报/巡检</td><td>悟空全程对话引导、无需登录后台</td><td><span class="bdg bdg-ai-h">高</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="scene-domain">十、系统集成 &amp; 基础平台（支撑所有场景）</div>
+    <div class="scene-wrap"><table class="scene-tbl">
+      <thead><tr><th style="width:18%">场景</th><th style="width:6%">期次</th><th style="width:32%">核心能力</th><th style="width:30%">说明</th><th>类型</th></tr></thead>
+      <tbody>
+        <tr><td>统一门户 &amp; SSO单点登录</td><td><span class="bdg bdg-p1">一期</span></td><td>HR/财务/合同/OA一键直达，免重复登录</td><td>优先级最高，其他场景前提</td><td><span class="bdg bdg-sys">基础设施</span></td></tr>
+        <tr><td>通讯录双向实时同步</td><td><span class="bdg bdg-p1">一期</span></td><td>钉钉 ↔ HR系统组织架构实时同步</td><td>人员准确性保障</td><td><span class="bdg bdg-sys">基础设施</span></td></tr>
+        <tr><td>消息通知中台</td><td><span class="bdg bdg-p1">一期</span></td><td>所有系统审批/预警统一走钉钉推送</td><td>替代各系统独立通知</td><td><span class="bdg bdg-sys">基础设施</span></td></tr>
+        <tr><td>悟空AI统一接入 &amp; 权限管控</td><td><span class="bdg bdg-p1">一期</span></td><td>各场景调用悟空的统一入口、知识源配置、数据访问边界</td><td>AI能力底座，需确认知识库API覆盖范围</td><td><span class="bdg bdg-sys">基础设施</span></td></tr>
+        <tr><td>企微消息中台（Option B）</td><td><span class="bdg bdg-p1">一期</span></td><td>企微↔物业中台↔钉钉数据转发通路</td><td>对客场景数字化基础</td><td><span class="bdg bdg-sys">基础设施</span></td></tr>
+        <tr><td>数据权限 &amp; 安全审计</td><td><span class="bdg bdg-p1">一期</span></td><td>按角色/部门数据隔离，操作日志留存，L1-L4分级</td><td>合规保障</td><td><span class="bdg bdg-sys">基础设施</span></td></tr>
+        <tr><td>数据中台 &amp; API网关</td><td><span class="bdg bdg-p2">二期</span></td><td>统一数据接口、跨系统数据流转标准化</td><td>支撑二期全域AI调用；Option C企微深度集成前提</td><td><span class="bdg bdg-sys">基础设施</span></td></tr>
+      </tbody>
+    </table></div>
+
+  </div>
+
+  <!-- ===== SECTION: 实施路径 ===== -->
+  <div id="timeline" class="section">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div class="card">
+          <div class="card-title">一期实施路径（约24周）</div>
+          <div class="timeline">
+
+            <div class="tl-item">
+              <div class="tl-dot red">1</div>
+              <div class="tl-content">
+                <div class="tl-phase red">阶段一 · 启动与调研</div>
+                <div class="tl-title">项目启动 + 需求调研（建议3周）</div>
+                <div class="tl-period">第1～3周</div>
+                <div class="tl-tasks">
+                  <span class="tl-task">✦ 联席启动会（时代+钉钉+各系统厂家）</span>
+                  <span class="tl-task">✦ 业务场景深访（HR/财务/品质/合同）</span>
+                  <span class="tl-task">✦ 现有系统清单与接口评估</span>
+                  <span class="tl-task">✦ 企微API可行性评估（Option B/C路径选择）</span>
+                  <span class="tl-task">✦ 安全合规要求确认</span>
+                  <span class="tl-task">✦ 悟空场景优先级共创工作坊</span>
+                </div>
+                <div class="tl-deliverable">📋 交付：《需求调研报告》+《系统集成矩阵》+《悟空场景优先级》+《企微集成方案选型》</div>
+              </div>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-dot red">2</div>
+              <div class="tl-content">
+                <div class="tl-phase red">阶段二 · 技术方案</div>
+                <div class="tl-title">详细技术方案设计</div>
+                <div class="tl-period">第4～5周（2周）</div>
+                <div class="tl-tasks">
+                  <span class="tl-task">✦ 组织架构与SSO方案</span>
+                  <span class="tl-task">✦ 各系统接口规范（逐系统确认）</span>
+                  <span class="tl-task">✦ 悟空AI场景技能架构</span>
+                  <span class="tl-task">✦ 企微Option B中台设计</span>
+                  <span class="tl-task">✦ 数据权限矩阵</span>
+                </div>
+                <div class="tl-deliverable">📋 交付：《技术方案》（各方签字确认）+《高优场景As-Is→To-Be流程》</div>
+              </div>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-dot red">3</div>
+              <div class="tl-content">
+                <div class="tl-phase red">阶段三 · 实施开发</div>
+                <div class="tl-title">平台配置 + 系统对接 + 悟空配置 + 企微建设</div>
+                <div class="tl-period">第6～18周（约13周）</div>
+                <div class="tl-tasks">
+                  <span class="tl-task">✦ Sprint 1: 账号/组织/SSO（第6-8周）</span>
+                  <span class="tl-task">✦ Sprint 2: 协同底座+知识库（第9-11周）</span>
+                  <span class="tl-task">✦ Sprint 3: 系统集成+悟空场景技能配置（第12-14周）</span>
+                  <span class="tl-task">✦ Sprint 4: 企微私域+营销+工单闭环+测试（第15-18周）</span>
+                </div>
+                <div class="tl-deliverable">📋 交付：可用平台（各Sprint验收）</div>
+              </div>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-dot red">4</div>
+              <div class="tl-content">
+                <div class="tl-phase red">阶段四 · 培训</div>
+                <div class="tl-title">管理员培训 + 全员培训</div>
+                <div class="tl-period">第19～21周（3周）</div>
+                <div class="tl-tasks">
+                  <span class="tl-task">✦ IT/HR管理员专项培训</span>
+                  <span class="tl-task">✦ 各部门分批用户培训（含悟空AI使用）</span>
+                  <span class="tl-task">✦ 企微运营团队专项培训</span>
+                  <span class="tl-task">✦ 操作手册+视频教程发布</span>
+                </div>
+                <div class="tl-deliverable">📋 交付：《使用手册》+《悟空场景指引》+《企微运营手册》</div>
+              </div>
+            </div>
+
+            <div class="tl-item">
+              <div class="tl-dot red">5</div>
+              <div class="tl-content">
+                <div class="tl-phase red">阶段五 · 上线推广</div>
+                <div class="tl-title">灰度上线 → 全员上线</div>
+                <div class="tl-period">第22～24周（3周）</div>
+                <div class="tl-tasks">
+                  <span class="tl-task">✦ 灰度部门先行上线（2周）</span>
+                  <span class="tl-task">✦ 问题收集和快速修复</span>
+                  <span class="tl-task">✦ 全员切换（停用旧工具）</span>
+                  <span class="tl-task">✦ 启动Option C技术评估（企微深度）</span>
+                </div>
+                <div class="tl-deliverable">📋 交付：《试点运行报告》+《上线确认书》</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">并行轨道时间线（月度视图）</div>
+
+          <div class="tl-grid">
+            <div class="tl-header">轨道</div>
+            <div class="tl-month">6月<br><span style="font-size:10px;opacity:.7">立项</span></div>
+            <div class="tl-month">7月<br><span style="font-size:10px;opacity:.7">调研</span></div>
+            <div class="tl-month">8月<br><span style="font-size:10px;opacity:.7">实施</span></div>
+            <div class="tl-month">9月<br><span style="font-size:10px;opacity:.7">集成</span></div>
+            <div class="tl-month">10月<br><span style="font-size:10px;opacity:.7">试运行</span></div>
+            <div class="tl-month">11月<br><span style="font-size:10px;opacity:.7">上线</span></div>
+
+            <div class="tl-label">项目立项</div>
+            <div class="tl-cell"><div class="tl-bar bar-us">采购签署·立项</div></div>
+            <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+
+            <div class="tl-label">调研&amp;方案</div>
+            <div class="tl-cell"></div>
+            <div class="tl-cell"><div class="tl-bar bar-co" style="margin-bottom:4px">需求/场景调研（3周）</div><div class="tl-bar bar-dd">技术方案设计</div></div>
+            <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+
+            <div class="tl-label">基础配置<br>（钉钉）</div>
+            <div class="tl-cell"></div>
+            <div class="tl-cell"><div class="tl-bar bar-dd">能力开通</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-dd">通讯录·权限</div></div>
+            <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+
+            <div class="tl-label">系统集成<br>（各厂家）</div>
+            <div class="tl-cell"></div>
+            <div class="tl-cell"><div class="tl-bar bar-sv">接口评估摸底</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-co">SSO统一门户</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-sv">各系统接口联调</div></div>
+            <div class="tl-cell"></div><div class="tl-cell"></div>
+
+            <div class="tl-label" style="color:#e67e22;font-weight:700">悟空AI<br>场景配置</div>
+            <div class="tl-cell"></div>
+            <div class="tl-cell"><div class="tl-bar bar-dd">场景需求确认<br>技能规划</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-dd">财务/合同<br>场景技能配置</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-dd">知识库接入<br>场景联调测试</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-dd">悟空场景<br>试运行验收</div></div>
+            <div class="tl-cell"></div>
+
+            <div class="tl-label" style="color:#059669;font-weight:700">企微协同<br>运营建设</div>
+            <div class="tl-cell"></div>
+            <div class="tl-cell"><div class="tl-bar bar-wx">SCRM配置<br>Option B方案设计</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-wx">私域运营上线<br>营销推送测试</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-wx">渠道协同<br>工单闭环联调</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-wx">企微协同验收<br>Option C评估</div></div>
+            <div class="tl-cell"></div>
+
+            <div class="tl-label">培训</div>
+            <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+            <div class="tl-cell"><div class="tl-bar bar-us">管理员培训</div></div>
+            <div class="tl-cell"><div class="tl-bar bar-us">全员培训（分批）</div></div>
+            <div class="tl-cell"></div>
+
+            <div class="tl-label">试运行<br>&amp;上线</div>
+            <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+            <div class="tl-cell"><div class="tl-bar bar-dd">IT部门试运行 <span class="milestone">M1</span></div></div>
+            <div class="tl-cell"><div class="tl-bar bar-us">全员上线 <span class="milestone">M2</span></div></div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:11px;">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#e67e22;border-radius:2px;display:inline-block"></span>钉钉负责</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#c0392b;border-radius:2px;display:inline-block"></span>时代邻里负责</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#8e44ad;border-radius:2px;display:inline-block"></span>协同推进</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#2980b9;border-radius:2px;display:inline-block"></span>系统厂家配合</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:#059669;border-radius:2px;display:inline-block"></span>企微协同运营</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">关键决策节点</div>
+          <table class="resp-table">
+            <thead>
+              <tr><th>时间节点</th><th>决策事项</th><th>决策方</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>第3周末</td><td>确认一期场景优先级 + 企微Option B/C路径选择</td><td><span class="resp-tag tag-us">时代邻里</span></td></tr>
+              <tr><td>第5周末</td><td>技术方案签字，各方锁定接口承诺</td><td><span class="resp-tag tag-co">三方</span></td></tr>
+              <tr><td>第8周末</td><td>SSO验收，账号体系上线</td><td><span class="resp-tag tag-us">时代邻里</span></td></tr>
+              <tr><td>第14周末</td><td>悟空场景技能+系统集成验收</td><td><span class="resp-tag tag-us">时代邻里</span></td></tr>
+              <tr><td>第18周末</td><td>企微协同运营验收，确认上线范围</td><td><span class="resp-tag tag-us">时代邻里</span></td></tr>
+              <tr><td>第22周</td><td>灰度上线决策 + 启动Option C评估</td><td><span class="resp-tag tag-co">三方</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION: 风险 ===== -->
+  <div id="risks" class="section">
+    <div class="card">
+      <div class="card-title">关键风险与前提条件</div>
+      <div class="risk-grid">
+
+        <div class="risk-card high">
+          <div class="risk-title">⚠️ 系统厂家接口配合风险 <span class="risk-level">高</span></div>
+          <div class="risk-desc">HR/财务/合同等系统厂家是否愿意并有能力开放API，时间和质量难以保证；悟空的财务/合同场景技能高度依赖这些接口，厂家拖期将直接导致AI场景无法上线。</div>
+          <div class="risk-action">应对：提前签署技术协议，明确接口交付时间和验收标准；必要时采用页面内嵌（H5免登）作为过渡方案；调研阶段必须完成逐系统接口摸底。</div>
+        </div>
+
+        <div class="risk-card high">
+          <div class="risk-title">⚠️ 管理层推动力不足 <span class="risk-level">高</span></div>
+          <div class="risk-desc">若公司领导层不公开背书、不带头使用钉钉，全员迁移将陷入"上有新系统、下用旧微信群"的僵局。历史经验表明这是协同工具迁移失败的首要原因，比员工抵触更难解决。</div>
+          <div class="risk-action">应对：一把手公开宣布迁移计划；明确旧工具（微信群/原OA）下线时间表并强制执行；管理层日常沟通必须走钉钉；纳入部门KPI考核。</div>
+        </div>
+
+        <div class="risk-card high">
+          <div class="risk-title">⚠️ 员工使用习惯迁移 <span class="risk-level">高</span></div>
+          <div class="risk-desc">从微信群/OA切换到钉钉，需要管理层强力推动和配套机制，否则可能出现"两套系统并行"的局面。</div>
+          <div class="risk-action">应对：制定明确的旧工具下线时间表，管理层带头使用；设置过渡期激励机制；关键流程必须走钉钉。</div>
+        </div>
+
+        <div class="risk-card mid">
+          <div class="risk-title">⚡ 企微API限制与生态壁垒 <span class="risk-level">中</span></div>
+          <div class="risk-desc">企微是腾讯生态，与阿里系钉钉存在竞争关系；企微API开放程度有限，Option B中台转发可行，但Option C全量API打通需评估腾讯政策和技术边界，存在不确定性。</div>
+          <div class="risk-action">应对：一期坚守Option B，充分验证后再评估Option C升级；提前完成企微API能力技术调研；中台设计确保可切换，避免深度绑定单一方案。</div>
+        </div>
+
+        <div class="risk-card mid">
+          <div class="risk-title">⚡ 数据安全与悟空访问边界 <span class="risk-level">中</span></div>
+          <div class="risk-desc">悟空访问企业数据存在越权风险，知识库内容质量参差不齐可能导致AI回答错误；财务/合同数据尤其敏感。</div>
+          <div class="risk-action">应对：建立数据分级制度（L1-L4），明确悟空可访问边界；重要文件人工审核后才入库；定期审计悟空回答质量。</div>
+        </div>
+
+        <div class="risk-card mid">
+          <div class="risk-title">⚡ 知识库内容建设滞后 <span class="risk-level">中</span></div>
+          <div class="risk-desc">知识库是悟空AI能力的基础，但内容整理工作量大，各业务部门配合程度不确定；知识库质量直接决定悟空问答效果。</div>
+          <div class="risk-action">应对：指定各部门文档负责人，纳入KPI；提前启动文档清理工作，不等系统上线；先上高频场景文档再扩展。</div>
+        </div>
+
+        <div class="risk-card mid">
+          <div class="risk-title">⚡ 悟空场景能力边界预期管理 <span class="risk-level">中</span></div>
+          <div class="risk-desc">业务人员对悟空AI能力期望过高，实际效果与期望差距可能引发信任危机，影响推广积极性。</div>
+          <div class="risk-action">应对：提前对齐悟空能力边界和局限性；以财务/合同2-3个核心场景验证效果再推广；持续收集反馈迭代技能配置。</div>
+        </div>
+
+        <div class="risk-card low">
+          <div class="risk-title">ℹ️ 调研周期不足导致返工 <span class="risk-level">低中</span></div>
+          <div class="risk-desc">若调研阶段过短，系统接口现状摸底不清，悟空场景设计不准，后期实施阶段将频繁变更需求，影响整体进度。</div>
+          <div class="risk-action">应对：调研阶段建议3周（原计划2周），按系统摸底/业务深访/悟空场景共创三个子周并行推进；关键系统接口在技术方案前必须评估完毕。</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">项目成功的前提条件（需在启动前确认）</div>
+      <table class="resp-table">
+        <thead>
+          <tr><th style="width:40%">前提条件</th><th>确认责任方</th><th>当前状态</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>时代邻里管理层明确支持，高管带头使用钉钉，旧工具有明确下线计划</td><td><span class="resp-tag tag-us">时代邻里</span> 高管</td><td>⬜ 待确认</td></tr>
+          <tr><td>各原系统厂家同意配合开放API并明确时间（调研阶段完成逐系统摸底）</td><td><span class="resp-tag tag-us">时代邻里</span> 采购/IT</td><td>⬜ 待确认</td></tr>
+          <tr><td>IT团队有足够资源参与项目全程，企微技术对接有专人负责</td><td><span class="resp-tag tag-us">时代邻里</span> IT部</td><td>⬜ 待确认</td></tr>
+          <tr><td>各部门业务负责人指定配合人，知识库建设有人承接</td><td><span class="resp-tag tag-us">时代邻里</span> 各部门</td><td>⬜ 待确认</td></tr>
+          <tr><td>数据安全和合规要求已明确（哪些数据可进悟空AI）</td><td><span class="resp-tag tag-co">时代邻里+钉钉</span></td><td>⬜ 待确认</td></tr>
+          <tr><td>钉钉悟空企业版功能范围、费用及知识库API覆盖能力已确认</td><td><span class="resp-tag tag-dd">钉钉</span></td><td>⬜ 待确认</td></tr>
+          <tr><td>企微Option B中台方案技术可行性已评估，物业系统厂家同意配合</td><td><span class="resp-tag tag-co">时代邻里+厂家</span></td><td>⬜ 待确认</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  时代邻里 × 钉钉 智能协同平台实施方案 · v2.0 调整版 · 2026年5月 · 仅供内部讨论使用
+</div>
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
