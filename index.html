@@ -134,10 +134,54 @@
   .scene-domain:first-of-type { margin-top: 0; }
   .scene-wrap { background: white; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.06); overflow: hidden; margin-bottom: 20px; }
 
+  .pain-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .pain-card { background: #f8f9fb; border-radius: 10px; padding: 18px 20px; border-left: 4px solid #c0392b; }
+  .pain-icon { font-size: 22px; margin-bottom: 6px; }
+  .pain-title { font-size: 13px; font-weight: 700; color: #2c3e50; margin-bottom: 6px; }
+  .pain-desc { font-size: 12px; color: #666; line-height: 1.7; }
+  .agenda-list { list-style: none; }
+  .agenda-list li { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.5; }
+  .agenda-list li:last-child { border-bottom: none; }
+  .agenda-num { width: 22px; height: 22px; background: #c0392b; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Scenario Breakdown ── */
+  .sc-cats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sc-cat-btn { padding: 9px 22px; border-radius: 8px; background: #f5f6fa; cursor: pointer; font-size: 13px; font-weight: 700; color: #555; border: 2px solid #e0e3ea; transition: all .2s; }
+  .sc-cat-btn:hover { color: #c0392b; border-color: #c0392b; background: #fff0ee; }
+  .sc-cat-btn.active { background: #c0392b; color: white; border-color: #c0392b; }
+  .sc-cat-view { display: none; }
+  .sc-cat-view.active { display: block; }
+  .sc-roles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .sc-role-btn { padding: 7px 18px; border-radius: 20px; background: #f5f6fa; cursor: pointer; font-size: 13px; font-weight: 600; color: #666; border: 2px solid transparent; transition: all .2s; }
+  .sc-role-btn:hover { color: #c0392b; background: #fff0ee; }
+  .sc-role-btn.active { background: #fde8e7; color: #c0392b; border-color: #c0392b; }
+  .sc-view { display: none; }
+  .sc-view.active { display: block; }
+  .sc-lead { background: #fafbfc; border-left: 3px solid #c0392b; border-radius: 0 8px 8px 0; padding: 12px 16px; font-size: 13px; color: #555; line-height: 1.7; margin-bottom: 20px; }
+  .sc-step { display: grid; grid-template-columns: 106px 1fr; gap: 0; margin-bottom: 3px; }
+  .sc-step-left { background: #f5f6fa; padding: 14px 10px; border-radius: 10px 0 0 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-right: 3px solid #c0392b; min-height: 86px; }
+  .sc-step-time { font-size: 15px; font-weight: 700; color: #c0392b; }
+  .sc-step-name { font-size: 10px; color: #999; margin-top: 3px; line-height: 1.3; }
+  .sc-step-right { background: white; padding: 14px 18px; border-radius: 0 10px 10px 0; border: 1px solid #f0f0f0; border-left: none; }
+  .sc-step-title { font-size: 13px; font-weight: 700; color: #2c3e50; margin-bottom: 5px; }
+  .sc-step-desc { font-size: 12px; color: #555; line-height: 1.65; margin-bottom: 8px; }
+  .sc-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sc-tag { padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .sc-tag-ai { background: #fff3e0; color: #e65100; }
+  .sc-tag-ding { background: #e3f2fd; color: #1565c0; }
+  .sc-tag-auto { background: #f3e5f5; color: #6a1b9a; }
+  .sc-tag-out { background: #e8f5e9; color: #1b5e20; }
+  .sc-step-gap { text-align: center; color: #ddd; font-size: 18px; line-height: 1; padding: 1px 0; }
+  .sc-loop-box { background: linear-gradient(135deg, #fff5f5 0%, #f0fdf4 100%); border: 1.5px dashed #c0392b; border-radius: 10px; padding: 14px 20px; margin-top: 14px; display: flex; align-items: center; gap: 14px; }
+  .sc-loop-icon { font-size: 28px; flex-shrink: 0; }
+  .sc-loop-text { font-size: 12px; color: #444; line-height: 1.7; }
+  .sc-loop-text strong { color: #c0392b; }
+
   @media (max-width: 900px) {
     .content { padding: 16px; }
-    .phase-grid, .risk-grid { grid-template-columns: 1fr; }
+    .phase-grid, .risk-grid, .pain-grid { grid-template-columns: 1fr; }
     .nav { padding: 0 16px; overflow-x: auto; }
+    .sc-step { grid-template-columns: 80px 1fr; }
   }
 </style>
 </head>
@@ -161,16 +205,17 @@
 </div>
 
 <div class="nav">
-  <div class="nav-tab active" onclick="showSection('goals')">📌 目标体系</div>
-  <div class="nav-tab" onclick="showSection('tasks')">📋 任务分工矩阵</div>
+  <div class="nav-tab active" onclick="showSection('goals')">📌 目标与成效</div>
   <div class="nav-tab" onclick="showSection('scenetable')">🎯 业务场景全景</div>
-  <div class="nav-tab" onclick="showSection('timeline')">📅 实施路径</div>
+  <div class="nav-tab" onclick="showSection('breakdown')">🔄 场景拆解·闭环</div>
+  <div class="nav-tab" onclick="showSection('timeline')">📅 实施路径与计划</div>
+  <div class="nav-tab" onclick="showSection('tasks')">📋 三方分工矩阵</div>
   <div class="nav-tab" onclick="showSection('risks')">⚠️ 风险与前提</div>
 </div>
 
 <div class="content">
 
-  <!-- ===== SECTION: 目标体系 ===== -->
+  <!-- ===== SECTION: 目标与成效 ===== -->
   <div id="goals" class="section active">
     <div class="phase-grid">
       <div class="phase-box p1">
@@ -705,6 +750,821 @@
 
   </div>
 
+  <!-- ===== SECTION: 场景拆解·闭环 ===== -->
+  <div id="breakdown" class="section">
+
+    <div class="card" style="padding:16px 24px;margin-bottom:16px">
+      <div style="font-size:13px;color:#555;line-height:1.8">
+        以下按<strong>业务类别 × 角色</strong>展示各岗位日常工作的完整闭环——重点呈现<strong>悟空AI + 钉钉功能在每个节点的具体介入方式</strong>，将重复性操作自动化，让人只做判断和例外处理。
+      </div>
+    </div>
+
+    <div class="sc-cats">
+      <div class="sc-cat-btn active" onclick="showCat('cat-quality')">🏠 品质服务</div>
+      <div class="sc-cat-btn" onclick="showCat('cat-hr')">👥 人事行政</div>
+      <div class="sc-cat-btn" onclick="showCat('cat-finance')">💰 财务管理</div>
+      <div class="sc-cat-btn" onclick="showCat('cat-ops')">🏗️ 投拓部门</div>
+      <div class="sc-cat-btn" onclick="showCat('cat-it')">💻 IT部门</div>
+    </div>
+
+    <!-- ===== 品质服务 ===== -->
+    <div id="cat-quality" class="sc-cat-view active">
+      <div class="sc-roles">
+        <div class="sc-role-btn active" onclick="showRole('sc-q-mgr')">🏠 项目经理</div>
+        <div class="sc-role-btn" onclick="showRole('sc-q-gj')">🤝 管家</div>
+        <div class="sc-role-btn" onclick="showRole('sc-q-eng')">🔧 工程人员</div>
+        <div class="sc-role-btn" onclick="showRole('sc-q-ka')">👥 客助</div>
+        <div class="sc-role-btn" onclick="showRole('sc-q-cl')">🧹 保洁</div>
+        <div class="sc-role-btn" onclick="showRole('sc-q-ft')">💼 前台/收银</div>
+      </div>
+
+      <!-- 品质 · 项目经理 -->
+      <div id="sc-q-mgr" class="sc-view active">
+      <div class="sc-lead">项目经理（负责人）是全项目运营的核心管控者，横跨客服、环境、工程、安全、经营、租售、财务、品质 8 条管理线，同时承担审批、向上汇报、团队管理职能。借助钉钉+悟空AI，从"靠人工追问、现场签字"升级为"数据主动推送、流程在线闭环"，管理精力从信息收集转向判断和优化。</div>
+      <div class="sc-steps">
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">08:30</div><div class="sc-step-name">8线<br>晨报</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">悟空晨报：全局指标一屏掌握</div>
+            <div class="sc-step-desc">悟空主动推送今日全局看板：<strong>客服工单待处理+超时预警、待签审批 ×N、新增欠费、工程告警、OQC未整改项、安全隐患</strong>，以及当日重要节点（楼盘例会/区域巡查/VIP拜访）。5秒完成当日优先级判断，无需逐系统查看。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉待办</span><span class="sc-tag sc-tag-out">→ 今日优先级清单</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">09:00</div><div class="sc-step-name">晨会<br>AI听记</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">楼盘晨会/各线汇报 · 行动项自动分发</div>
+            <div class="sc-step-desc">钉钉 AI 听记实时转录会议，会后自动提取<strong>行动项（谁/做什么/截止时间）</strong>，项目经理一键确认后推送至各责任人钉钉待办。装修/安全/工单紧急事项会中即刻派单，无需会后再次传达；每周一管家部门例会同步在线留痕。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉 AI 听记</span><span class="sc-tag sc-tag-auto">行动项自动分发</span><span class="sc-tag sc-tag-out">→ 会议纪要自动存档</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">在线<br>审批中心</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">8类审批在钉钉一站完成 · 悟空合规预检</div>
+            <div class="sc-step-desc">装修申请、公示通知、印章盖章、合同审核、付款申请、人员考勤核定、宣传文案审核、外包合同续签等<strong>所有需签字事项统一在钉钉审批</strong>，悟空自动预检合规性（超预算/超权限自动标注），手机随时审批，不依赖到现场签字。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-ai">悟空合规预检</span><span class="sc-tag sc-tag-out">→ 审批全程留痕可追溯</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">各线<br>异常感知</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">工单超时/OQC整改/工程告警/安全异常 · 系统主动找人</div>
+            <div class="sc-step-desc">客服工单超20分钟自动预警至项目经理；OQC发现整改项超期未闭环自动升级；工程突发（停水/停电/设备故障）24小时汇报追踪；车场/消防安全隐患未处理触发专项告警；收缴重点跟进（大客户/VIP/升级投诉）<strong>悟空主动推送，项目经理不需要逐人追问。</strong></div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空预警</span><span class="sc-tag sc-tag-ding">钉钉工单</span><span class="sc-tag sc-tag-out">→ 8线异常不漏报</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">每周</div><div class="sc-step-name">线条<br>现场巡查</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">客服/环境/工程/安全四线巡查 · 拍照即时创单</div>
+            <div class="sc-step-desc">项目经理按周计划完成各线现场巡查（OQC品质/工程设施/安全管控），发现问题<strong>拍照即时创建整改工单</strong>，责任人立即推送；协同区域品质部开展线条专线巡查（每周组织各专线对近期问题现场巡查落实）；问题整改进度悟空自动追踪。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉工单</span><span class="sc-tag sc-tag-auto">拍照即时创单</span><span class="sc-tag sc-tag-out">→ 问题闭环有记录</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">每月</div><div class="sc-step-name">综合指标<br>分析</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">8线指标AI自动汇总 · 驱动下月计划制定</div>
+            <div class="sc-step-desc">悟空自动汇总本月核心指标：<strong>收缴率/工单闭环率/诉求满意度/OQC得分/安全事件数/空置率/有偿收入/经营类收入</strong>，同比环比自动计算，生成管理月报推送区域；项目经理基于数据制定下月各专线重点计划，计划转化为钉钉任务自动分发。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-out">→ 月度数据驱动决策</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sc-loop-box">
+        <div class="sc-loop-icon">🔄</div>
+        <div class="sc-loop-text"><strong>闭环收口：</strong>晨报全局感知 → 晨会行动项自动分发 → 审批在线随时处理 → 8线异常主动推送 → 周度现场巡查创单 → 月度数据驱动下月计划。<strong>项目经理从"8线传声筒"升级为"数据驱动的运营指挥官"，</strong>管理动作从追问转为感知，精力集中在判断和优化。</div>
+      </div>
+    </div>
+
+      <!-- 品质 · 管家 -->
+      <div id="sc-q-gj" class="sc-view">
+        <div class="sc-lead">管家是物业服务的核心对客角色，负责企微客户关系维护、诉求响应、费用催收、装修管理、社区活动及多种业务经营。日常工作点多面广，以下展示借助钉钉 + 悟空AI 实现事项不遗漏、响应有时效、数据自动归档的完整工作日闭环。</div>
+      <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">08:30</div><div class="sc-step-name">企微<br>日常维护</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">悟空推送今日企微任务清单</div>
+              <div class="sc-step-desc">悟空每日推送：<strong>新业主企微待添加名单</strong>（添加率目标100%）、待关联房屋信息的业户（关联率目标90%）、<strong>今日生日业主</strong>（一键发送定制祝福海报）。完成情况实时汇入完成率看板，无需手工统计。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">企微</span><span class="sc-tag sc-tag-auto">自动生成任务清单</span><span class="sc-tag sc-tag-out">→ 添加率/关联率入库</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">诉求<br>全渠道响应</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">企微/电话/现场诉求 · 20 分钟内响应预警</div>
+              <div class="sc-step-desc">业主通过企微/电话/现场发起诉求，悟空<strong>自动创建邻里家工单（区分户内/公区）</strong>，推送给管家并启动20分钟响应计时；未及时响应自动升级至项目经理。400诉求、升级投诉同步留痕，关单率100%追踪。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">企微</span><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">20min超时自动升级</span><span class="sc-tag sc-tag-out">→ 诉求闭环归档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">定期</div><div class="sc-step-name">费用<br>催缴</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">欠费名单推送 · 催缴计划分级自动执行</div>
+              <div class="sc-step-desc">悟空推送本月欠费业主明细（逾期天数/金额），管家制定催缴计划后系统自动按节点执行：<strong>逾期1月→企微提醒、逾期2月→短信+电话、逾期3月→寄发催费通知书</strong>。管家仅处理拒交等例外协商。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">分级自动催缴</span><span class="sc-tag sc-tag-out">→ 收缴率持续提升</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">每周</div><div class="sc-step-name">客户<br>拜访</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">悟空推送本周拜访任务 · 完成情况实时追踪</div>
+              <div class="sc-step-desc">悟空每周推送拜访任务清单（≥10户/周），关联客户历史记录和标签供管家参考；拜访完成后在钉钉录入沟通要点，<strong>客户画像标签自动更新</strong>（≥10条标签/周），数据沉淀到组织而非个人。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉</span><span class="sc-tag sc-tag-out">→ 客户标签持续丰富</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">每月</div><div class="sc-step-name">社区<br>活动</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">活动方案AI辅助 · 企微一键群发邀约</div>
+              <div class="sc-step-desc">悟空基于历史活动效果和业主画像辅助生成活动方案和宣传推文，审批通过后<strong>企微朋友圈/业主群一键群发</strong>；活动参与数据自动入库，活动效果对比驱动下次策划优化。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">企微</span><span class="sc-tag sc-tag-auto">一键群发</span><span class="sc-tag sc-tag-out">→ 活动数据沉淀</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>企微日常维护 → 诉求全渠道自动创单响应 → 催缴分级自动推进 → 拜访记录沉淀客户画像 → 活动数据驱动下次策划。<strong>管家从"人工记事本"升级为"数据驱动的关系管理者"，</strong>客户信息不再随人员流动而流失。</div>
+        </div>
+      </div>
+
+      <!-- 品质 · 工程人员 -->
+      <div id="sc-q-eng" class="sc-view">
+        <div class="sc-lead">工程人员承担设施运行监管、工单派审、外包管控、装修技术审核、报表审核等多类工作，横跨日常维修和设施管理两条主线。借助钉钉移动端完成现场填报，AI辅助报表汇总和超时预警，实现"现场留痕、数据自动归档"。</div>
+      <div class="sc-steps">
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">24h</div><div class="sc-step-name">故障<br>应急响应</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">停水/停电/设备故障 · 系统自动升级推送</div>
+            <div class="sc-step-desc">突发设施故障（停水/停电/电梯困人/设备告警）接报后，在钉钉一键发起应急工单，<strong>自动推送工程负责人并同步项目经理</strong>；处理进度实时可见，24小时内汇报机制自动追踪；超时未关单自动升级，公共设施安全0事故目标有系统保障。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉工单</span><span class="sc-tag sc-tag-auto">自动升级推送</span><span class="sc-tag sc-tag-out">→ 故障处理全程留痕</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">每天</div><div class="sc-step-name">派单<br>审单</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">工程系统派单 + 移动端接单 · AI辅助填报</div>
+            <div class="sc-step-desc">工程系统自动派发维修工单，工程人员在钉钉移动端一键接单；现场拍照+语音转文字完成检查表填报，<strong>AI自动识别故障类型并建议处理方案</strong>；外包施工按合同条款现场验收，施工照片和验收记录全程留存，付款核查有据可查。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉表单</span><span class="sc-tag sc-tag-out">→ 维修记录结构化入库</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">每天</div><div class="sc-step-name">装修审核<br>+设施巡查</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">装修技术审核 + 公区设施运行检查</div>
+            <div class="sc-step-desc">审核业户装修申请技术方案（结构/水电/消防是否合规），审核意见在钉钉留痕存档；每日完成公区设施设备运行巡查，<strong>检查记录数字化上传</strong>，发现隐患即时创建整改工单推送责任班组；总部/城市公司下达的专项设备检查任务在钉钉接收并跟进闭环。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉表单</span><span class="sc-tag sc-tag-out">→ 隐患工单自动推送</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">每周</div><div class="sc-step-name">电梯维保<br>+用能汇报</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">协查电梯维保执行 · 公共用能检查 · 向区域汇报</div>
+            <div class="sc-step-desc">每周协助巡查电梯维保单位执行情况，维保记录在系统留存；汇总公共水电用能数据，向区域品质部汇报有偿服务收入情况；<strong>大中修（含维修资金）项目进度悟空自动汇总</strong>，生成每月汇报材料，减少手工整理时间。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉</span><span class="sc-tag sc-tag-out">→ 维保/用能数据结构化</span></div>
+          </div>
+        </div>
+        <div class="sc-step-gap">↓</div>
+        <div class="sc-step">
+          <div class="sc-step-left"><div class="sc-step-time">每月</div><div class="sc-step-name">报表<br>+消防巡查</div></div>
+          <div class="sc-step-right">
+            <div class="sc-step-title">水电报表+材料盘点+消防系统综合巡查</div>
+            <div class="sc-step-desc">月末审核公区域用水电报表及有偿服务明细表（AI自动汇总，工程人员复核签字确认）；完成仓库材料库存盘点（结果在线提交）；完成<strong>消防/给排水/弱电/暖通等系统综合巡查</strong>，巡查结果数字化归档，设备台帐持续积累，为年度保养计划提供数据支撑。</div>
+            <div class="sc-tags"><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-auto">报表自动汇总</span><span class="sc-tag sc-tag-out">→ 月度工程数据完整归档</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sc-loop-box">
+        <div class="sc-loop-icon">🔄</div>
+        <div class="sc-loop-text"><strong>闭环收口：</strong>故障24h应急响应 → 工单移动端派接单 → 装修技术审核+设施巡查创单 → 每周维保/用能汇报 → 每月报表/消防巡查归档。<strong>工程人员从"电话催单+纸质台账"升级为"移动端全程数字化操作"，</strong>现场记录全程留痕，设备数据持续积累为预防性维护提供依据。</div>
+      </div>
+    </div>
+
+      <!-- 品质 · 客助 -->
+      <div id="sc-q-ka" class="sc-view">
+        <div class="sc-lead">客助线负责安全秩序管理，核心目标是保障小区安全零事故：日常岗位巡视督查、装修进出管控、突发事件处置、安全培训组织、专项演练。借助钉钉将巡岗记录、装修进出台账、培训档案从手工登记升级为数字化留痕，管理层随时可查可溯。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">每天</div><div class="sc-step-name">晨检<br>巡岗</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">岗位着装/仪容/精神状态检查 · 远程视频巡岗</div>
+              <div class="sc-step-desc">每日对各岗位人员着装、仪容仪表、精神状态进行巡视，检查结果在钉钉记录并签名确认；同步完成<strong>远程视频巡查</strong>（调取监控视频，填写工作交接班表），发现规范问题即时发起整改工单，岗位规范100%落地留痕。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉表单</span><span class="sc-tag sc-tag-out">→ 巡岗记录数字化存档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">装修<br>进出管控</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">二次装修巡查签到 · 装修人员/物品出入登记</div>
+              <div class="sc-step-desc">每天对在建二次装修现场进行巡查签到（拍照上传，确认施工规范合规）；同步管控<strong>装修人员/物品/材料出入</strong>：凭许可证核实登记，违规出入（无证/超时/违规出料）即时在钉钉上报处理，杜绝安全漏洞，进出台账完整留存。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉工单</span><span class="sc-tag sc-tag-out">→ 装修进出台账数字化</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">安全<br>管控处置</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">突发事件即时上报 · 车场巡查 · App整改任务</div>
+              <div class="sc-step-desc">发现安全突发事件（治安/消防/车场异常）在钉钉<strong>一键发起应急工单</strong>，自动通知项目经理和处置责任人；每日巡查车场非法起杆情况并登记记录；完成App系统下达的线上整改任务，整改前后照片对比上传，整改率100%可视化追踪。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉工单</span><span class="sc-tag sc-tag-auto">自动通知处置人</span><span class="sc-tag sc-tag-out">→ 安全事件闭环处置</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">每周</div><div class="sc-step-name">培训<br>督查</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">每周≥1次培训 · 值班情况抽查 · 助力一线行动</div>
+              <div class="sc-step-desc">每周组织至少1次专项培训（军事技能/业务知识/法纪教育），<strong>培训签到和内容记录自动存入钉钉知识库</strong>；每周对岗位值班记录进行抽查核实；每周四次"助力一线"联动行动，客助协助各岗位值班人员处理业务高峰期事务，突发事件台账同步更新。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉知识库</span><span class="sc-tag sc-tag-out">→ 培训档案自动归档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">每月</div><div class="sc-step-name">安全专项<br>+月报</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">安全风险排查 + 红蓝军演练 + 月度总结</div>
+              <div class="sc-step-desc">每月完成安全风险排查（结果上传OA档案），完成灭火器点检（结果记录存档）；开展<strong>红蓝军攻防演练</strong>（模拟盗窃/消防/困梯/防汛场景），演练记录形成复盘报告；悟空自动汇总本月巡岗/培训/整改/夜间抽查数据，辅助生成月度工作总结，<strong>一键提交上级归档。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">数据自动汇总</span><span class="sc-tag sc-tag-out">→ 安全管理月报自动输出</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>晨检巡岗数字化留痕 → 装修进出台账在线管控 → 突发事件自动创单闭环 → 培训档案自动归档 → 月度安全数据自动汇总。<strong>安全管理从"靠巡逻靠口头"升级为"数字化留痕、全程可追溯"，</strong>安全风险可量化管理，零事故目标有系统支撑。</div>
+        </div>
+      </div>
+
+      <!-- 品质 · 保洁 -->
+      <div id="sc-q-cl" class="sc-view">
+        <div class="sc-lead">保洁工作是品质管理的基础。借助钉钉实现任务数字化分配、完成打卡留痕、异常即时上报，让保洁工作从"凭印象考核"变为"数据说话"。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">07:30</div><div class="sc-step-name">任务<br>接收</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">钉钉推送今日清洁区域任务</div>
+              <div class="sc-step-desc">钉钉推送今日负责清洁区域任务（楼栋/楼层/公共区域），含重点关注区域（昨日品质巡检发现的问题点）。保洁人员无需等口头交代，直接按任务清单出发。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉待办</span><span class="sc-tag sc-tag-out">→ 任务清单在手</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">执行中</div><div class="sc-step-name">区域<br>完成打卡</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">每个区域完成后拍照打卡 · 进度实时可见</div>
+              <div class="sc-step-desc">完成每个清洁区域后，在钉钉上传完工照片 + 完成时间，<strong>品质主管/项目经理可实时查看各区域清洁进度</strong>，无需现场巡视即可掌握整体状态。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉表单</span><span class="sc-tag sc-tag-out">→ 完成记录实时更新</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">随时</div><div class="sc-step-name">异常<br>即时上报</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">发现问题拍照上报 · 自动创建整改工单</div>
+              <div class="sc-step-desc">保洁过程中发现设施损坏/安全隐患等，钉钉拍照上报，<strong>自动创建工单推送给工程人员/客助</strong>，无需保洁人员口头传递，问题不被遗漏。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉工单</span><span class="sc-tag sc-tag-auto">自动推送责任人</span><span class="sc-tag sc-tag-out">→ 异常快速处置</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">月末</div><div class="sc-step-name">考核<br>数据</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">打卡记录自动汇总 · 考核数据有据可查</div>
+              <div class="sc-step-desc">悟空自动汇总当月打卡完成率、响应速度、上报异常数等数据，生成保洁人员绩效参考报告。<strong>考核基于数据而非主观印象</strong>，对保洁人员公平、对管理者省力。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-out">→ 绩效数据客观留存</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>任务数字化推送 → 完成拍照打卡 → 异常自动创单 → 月末数据自动汇总考核。<strong>保洁管理从"靠巡视靠口头"变为"数据驱动、留痕可溯"。</strong></div>
+        </div>
+      </div>
+
+      <!-- 品质 · 前台/收银 -->
+      <div id="sc-q-ft" class="sc-view">
+        <div class="sc-lead">前台/收银是项目业务运转的行政枢纽，同时承担<strong>财务类</strong>（账单确认/费用划扣/收款开票/日结对账）和<strong>接待类</strong>（来访登记/流程受理/钥匙管理/过户办理/系统数据维护）两大类工作。借助钉钉与财务系统打通，原本分散的手工台账和电话协调升级为系统自动流转、数据实时入账。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">每天上午</div><div class="sc-step-name">账单<br>处理</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">账单确认 + 全业态费用划扣 + 账单推送业主</div>
+              <div class="sc-step-desc">管理费账单由系统自动生成，前台核查确认后<strong>一键导入收费系统</strong>，自动执行各业态费用划扣（管理费/车位/商铺/住宅）；电子账单批量发送至业主；车场续费由车场管理系统起杆处理，当日车场收费明细与前一天数据自动比对核对；区域管家欠费明细整理完毕供催缴使用。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉</span><span class="sc-tag sc-tag-auto">账单批量推送</span><span class="sc-tag sc-tag-out">→ 划扣/续费数据实时入库</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">收款<br>+开票</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">多渠道收款 · 发票自动生成推送 · 公摊核对</div>
+              <div class="sc-step-desc">受理业主缴费（物业费/停车费/装修押金/IC卡/充电桩押金/商家摊位费等），在一体化收费系统完成收款后<strong>电子发票自动生成并推送业主企微</strong>；公摊费用（水电/车位）公示账单核对签字留存；有偿维修费用入账并开具费用发票；诉讼欠费处理（银行拒收/习惯欠费/故意欠费）登记备注。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">企微</span><span class="sc-tag sc-tag-auto">发票自动推送</span><span class="sc-tag sc-tag-out">→ 收款数据实时入账</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">接待<br>+流程受理</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">来访登记自动通知业主 · 各类流程一键发起</div>
+              <div class="sc-step-desc">来访人员信息系统录入，<strong>自动推送企微通知被访业主</strong>，来访记录可追溯；受理业主各类事项后在钉钉一键发起对应流程：装修申请/印章盖章/公示通知/充电桩盖章/费用流程等，<strong>BPM自动流转至对应审批人</strong>，无需前台人工追问进度；服务宣传（周报/天气预报/季度服务报告）按周期制作推送。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">企微+钉钉审批</span><span class="sc-tag sc-tag-auto">BPM自动流转</span><span class="sc-tag sc-tag-out">→ 来访+流程全在线存档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">随时</div><div class="sc-step-name">钥匙/放行<br>/IC卡/过户</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">物品台账数字化 · 过户资料系统录入</div>
+              <div class="sc-step-desc">钥匙借还在系统登记，<strong>实时记录借出时间/归还状态/责任人</strong>，盘点有据可查；放行条业务核实凭证后在系统开具留档；IC卡销售登记及定期盘点在系统台账管理；业主产权过户资料接收、信息录入更新留痕，历史过户记录随时可查，装修相关材料（空调验收/退押金/资料签署）同步管理存档。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉</span><span class="sc-tag sc-tag-out">→ 物品台账数字化</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">18:00</div><div class="sc-step-name">日结<br>对账</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">各渠道收款自动汇总 · 一键完成日结存现</div>
+              <div class="sc-step-desc">系统自动汇总当日各渠道收款（现金/扫码/POS/银行转账）明细，前台核对实际现金后<strong>一键提交日结</strong>，数据自动同步财务系统；差异自动标注提醒；银行存现凭单录入系统，无需次日再整理。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-auto">收款自动汇总</span><span class="sc-tag sc-tag-out">→ 日结数据进财务系统</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">每月</div><div class="sc-step-name">诉讼表<br>+收入盘点</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">欠费诉讼表更新 + 月度收入盘点 + 系统数据跟踪</div>
+              <div class="sc-step-desc">每月更新欠费诉讼明细表（银行拒收/习惯欠费/故意欠费原因备注）；悟空自动汇总各渠道月度收入（车场管保/经营类）生成<strong>月度收入盘点报告</strong>；同步跟踪后台系统数据准确性（邻里邦/租售系统/零售系统/财务系统数据核对），数据异常及时上报IT处理，<strong>确保各系统数据一致性。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-out">→ 月度财务数据完整归档</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>账单确认+全业态划扣 → 多渠道收款自动开票 → 来访接待+各类流程在线受理 → 物品台账数字化管理 → 18:00日结自动汇总 → 每月诉讼表+收入盘点。<strong>前台/收银从"手工台账多点分散"升级为"系统驱动的行政财务枢纽"，</strong>数据实时准确，与财务/邻里邦等系统无缝衔接。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 人事行政 ===== -->
+    <div id="cat-hr" class="sc-cat-view">
+      <div class="sc-roles">
+        <div class="sc-role-btn active" onclick="showRole('sc-hr-sp')">👤 HR专员</div>
+        <div class="sc-role-btn" onclick="showRole('sc-hr-mgr')">👔 部门负责人</div>
+      </div>
+
+      <!-- 人事 · HR专员 -->
+      <div id="sc-hr-sp" class="sc-view active">
+        <div class="sc-lead">HR专员承担考勤核查、入离职办理、薪资数据汇总等大量重复性事务。以下展示借助钉钉 + 悟空AI 实现自动化流转后的典型工作闭环——重复操作由系统承担，HR 聚焦于组织建设与例外处理。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">08:30</div><div class="sc-step-name">考勤<br>异常处理</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">悟空推送考勤日报 · 异常员工自动通知</div>
+              <div class="sc-step-desc">悟空汇总昨日考勤异常名单（迟到/漏打卡/未审批请假），并<strong>自动向当事人推送核实通知</strong>，员工在钉钉一键补卡或说明原因。HR 仅处理二次异常，无需逐人电话确认。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉考勤</span><span class="sc-tag sc-tag-auto">自动通知员工</span><span class="sc-tag sc-tag-out">→ 异常已核实</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">审批<br>智能流转</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">假期申请自动校验 · 合规自动通过</div>
+              <div class="sc-step-desc">员工发起请假/调休/加班申请时，悟空自动校验剩余假期余额、排班冲突、审批层级合规性；<strong>符合规则的申请自动流转通过</strong>，不符合的给出具体原因，HR 仅介入例外情况。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-auto">合规自动通过</span><span class="sc-tag sc-tag-out">→ 全程留痕可追溯</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">随时</div><div class="sc-step-name">入离职<br>全流程</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">系统权限自动开通 / 关闭 · 物品清单自动生成</div>
+              <div class="sc-step-desc">员工入职申请提交后，悟空自动触发：创建钉钉账号 → 分配系统权限 → 生成配置物品清单 → 推送新员工引导；离职时自动发起权限回收和物品交接流程，<strong>无遗漏，有记录。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">自动触发多系统</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-out">→ 权限交接闭环</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">月初</div><div class="sc-step-name">薪资<br>核算辅助</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">AI 表格自动汇总 · 一键提交财务</div>
+              <div class="sc-step-desc">AI 表格自动聚合当月考勤/加班/请假/绩效数据，生成薪资核算底表（含各类扣减项明细）。HR 审阅确认后<strong>一键提交财务</strong>，无需逐项目手工收集对账。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-auto">数据自动汇总</span><span class="sc-tag sc-tag-out">→ 薪资底表提交财务</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">定期</div><div class="sc-step-name">合规<br>预警</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">证件到期提前预警 · 不漏合规节点</div>
+              <div class="sc-step-desc">悟空自动追踪员工健康证/特种作业证/劳动合同到期日，提前30天分别推送给<strong>员工本人 + HR + 部门负责人</strong>，到期前10天再次提醒；续签完成后自动归档，不再有临期漏报。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">主动预警</span><span class="sc-tag sc-tag-out">→ 合规节点零遗漏</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>考勤自动采集 → 异常主动推送 → 审批全程在线 → 薪资数据自动汇总 → 合规节点主动预警。<strong>HR 从"数据搬运工"转向"组织发展伙伴"，</strong>日常事务处理时间减少 60%。</div>
+        </div>
+      </div>
+
+      <!-- 人事 · 部门负责人 -->
+      <div id="sc-hr-mgr" class="sc-view">
+        <div class="sc-lead">部门负责人每天需处理团队审批、月度确认、绩效跟进等管理动作。以下展示通过钉钉将这些事项从"线下沟通 + 邮件往来"转为"在线高效协作"的闭环，10分钟内完成过去需要半天的管理动作。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">即时</div><div class="sc-step-name">假期<br>快速审批</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">假期申请推送到手机 · 含排班影响分析</div>
+              <div class="sc-step-desc">员工请假申请推送给负责人，卡片中自动显示：<strong>当日团队出勤人数、当事人剩余假期余额、是否与重要事项冲突</strong>。负责人10秒完成审批，无需查日历、问HR。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-out">→ 审批记录自动归档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">月初</div><div class="sc-step-name">考勤<br>一键确认</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">悟空推送本部门考勤汇总 · 一键确认入薪资</div>
+              <div class="sc-step-desc">月初悟空推送本部门上月考勤汇总（含异常说明），负责人核对无误后<strong>一键确认</strong>，数据进入薪资核算流程。替代以往：HR发表格→负责人填写→邮件回传→再汇总的多步往来。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-auto">自动推送汇总</span><span class="sc-tag sc-tag-out">→ 薪资核算进入下一步</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">季度</div><div class="sc-step-name">绩效<br>在线录入</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">AI 辅助绩效评分 · 数据直联HR系统</div>
+              <div class="sc-step-desc">在钉钉完成团队绩效评分录入，悟空自动对比历史绩效趋势和团队均值，为负责人提供<strong>参考维度和偏差提示</strong>，避免主观偏差。评分数据直接联动HR绩效分析，无需二次录入。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉表单</span><span class="sc-tag sc-tag-out">→ 绩效数据入HR系统</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">跟进</div><div class="sc-step-name">新员工<br>试用管理</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">试用期节点自动提醒 · 一键发起转正评估</div>
+              <div class="sc-step-desc">新员工入职后，悟空在<strong>第30/60/90天</strong>自动推送试用期跟进提醒给负责人，附带绩效评分入口。负责人一键发起转正或延期评估，流程自动流转HR，<strong>不遗漏任何转正节点。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">节点自动提醒</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-out">→ 转正流程全程留痕</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>日常审批在线化 → 月度数据一键确认 → 绩效过程有记录 → 试用期节点不遗漏。<strong>部门管理动作从分散的线下沟通汇聚到钉钉一个入口，</strong>HR 和负责人协同效率大幅提升。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 财务管理 ===== -->
+    <div id="cat-finance" class="sc-cat-view">
+      <div class="sc-roles">
+        <div class="sc-role-btn active" onclick="showRole('sc-fin-sp')">💳 财务专员</div>
+        <div class="sc-role-btn" onclick="showRole('sc-fin-emp')">📝 报销申请人</div>
+      </div>
+
+      <!-- 财务 · 财务专员 -->
+      <div id="sc-fin-sp" class="sc-view active">
+        <div class="sc-lead">财务专员每天面对大量报销审核、付款处理、数据汇总工作，大量时间耗费在合规核查和手工整合上。以下展示借助钉钉 + 悟空AI 将高频重复操作自动化后的工作闭环，财务聚焦于判断和分析。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">全天</div><div class="sc-step-name">报销<br>智能审核</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">OCR 识别 + 合规自动校验 · 人工只看异常</div>
+              <div class="sc-step-desc">员工提交报销后，悟空自动完成：<strong>发票OCR识别→金额核对→差旅标准匹配→重复报销检测→限额合规校验</strong>。全部通过则自动流转下一审批节点；任一异常推送财务并说明原因，审核效率提升 80%。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">自动合规校验</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-out">→ 合规单自动流转</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">随时</div><div class="sc-step-name">付款<br>申请处理</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">关联合同自动调取 · 金额自动比对</div>
+              <div class="sc-step-desc">供应商付款申请在钉钉发起，悟空<strong>自动调取关联采购合同和历史付款记录</strong>，核查金额是否在合同范围内，标注超额或首付款情况。财务复核一键完成，付款凭证自动归档。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-out">→ 付款凭证自动归档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">月末</div><div class="sc-step-name">收缴率<br>自动汇总</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">各项目/各渠道收款数据自动聚合</div>
+              <div class="sc-step-desc">AI 表格自动汇聚各项目、各收款渠道（支付宝/微信/POS/银行转账）数据，生成分项目、分业态的<strong>收缴率报表</strong>。无需逐项目催收，无需手工录入，数据直接提交管理层。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-auto">数据自动聚合</span><span class="sc-tag sc-tag-out">→ 收缴率报表输出</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">全月</div><div class="sc-step-name">预算<br>执行监控</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">超预算 80% 自动预警 · 月末差异分析</div>
+              <div class="sc-step-desc">悟空实时对比各部门/项目预算执行进度，<strong>超预算 80% 自动推送预警给部门负责人和财务</strong>，附带已用明细；月末生成预算执行差异分析报告，帮助管理层调整下月资源分配。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">实时监控预警</span><span class="sc-tag sc-tag-out">→ 预算执行报告</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">月初</div><div class="sc-step-name">财务<br>月报</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">核心财务指标自动汇总 · 一键推送管理层</div>
+              <div class="sc-step-desc">悟空自动汇总营收/支出/利润/收缴率等核心指标，生成管理层财务简报（含同比/环比分析），<strong>月初第一个工作日自动推送</strong>至管理层钉钉，无需财务专员人工整理。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-auto">自动推送</span><span class="sc-tag sc-tag-out">→ 管理层实时掌握财务健康度</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>费用发生 → AI 自动核查 → 合规自动通过 → 数据实时入账 → 月末报表自动生成 → 管理层实时掌握财务状况。<strong>财务从"数据核查员"升级为"经营分析师"，</strong>重复操作减少 70%。</div>
+        </div>
+      </div>
+
+      <!-- 财务 · 报销申请人 -->
+      <div id="sc-fin-emp" class="sc-view">
+        <div class="sc-lead">对于每一位员工而言，报销是高频但繁琐的操作——找发票、填表格、跑流程、催进度。以下展示通过钉钉将报销体验从"令人头痛"变为"几乎无感知"的完整闭环。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">发起</div><div class="sc-step-name">拍照<br>一键提交</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">悟空 OCR 自动识别发票 · 30 秒完成提交</div>
+              <div class="sc-step-desc">在钉钉拍照上传发票，悟空<strong>自动识别金额/日期/抬头/税号</strong>，自动填入报销单对应字段；选择报销类别后，差旅标准自动匹配，超标项实时提示。<strong>整个提交过程不超过 30 秒。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-out">→ 报销单提交完成</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">审批中</div><div class="sc-step-name">进度<br>实时可见</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">钉钉实时显示审批节点 · 无需追问财务</div>
+              <div class="sc-step-desc">提交后在钉钉随时查看审批进度：当前在哪个节点/谁在审批/预计完成时间。每个节点通过/退回均推送通知，<strong>完全不需要发微信追问财务同事审批到哪了。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-out">→ 进度透明无需催问</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">到账</div><div class="sc-step-name">自动<br>推送通知</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">报销到账自动推送 · 个人记录随时查询</div>
+              <div class="sc-step-desc">报销款项到账后，钉钉自动推送到账确认通知（含金额/批次）。历史报销记录随时可查，直接问悟空"<em>我今年报销了多少？上次那笔出差报销状态怎么样了？</em>"即可获取。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">到账自动通知</span><span class="sc-tag sc-tag-out">→ 个人财务记录可查</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>拍照发起 → AI 自动填单 → 合规提醒避免返工 → 进度全程透明 → 到账自动通知。<strong>报销体验从"找人催"变为"系统自动走"，员工满意度显著提升。</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 投拓部门 ===== -->
+    <div id="cat-ops" class="sc-cat-view">
+      <div class="sc-roles">
+        <div class="sc-role-btn active" onclick="showRole('sc-ops-sp')">🔍 投拓专员</div>
+        <div class="sc-role-btn" onclick="showRole('sc-ops-lz')">📋 查验专员</div>
+      </div>
+
+      <!-- 投拓 · 投拓专员 -->
+      <div id="sc-ops-sp" class="sc-view active">
+        <div class="sc-lead">投拓专员负责发现、评估和落地新物业管理项目，从市场线索到签约进场全链路推进。借助钉钉将分散的项目信息、可行性分析、合同谈判过程统一在线管理，每个项目机会的跟进记录、决策依据完整留存，不因人员变动而流失。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">随时</div><div class="sc-step-name">线索<br>录入打标</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">多渠道项目线索统一录入 · 悟空自动分类打标</div>
+              <div class="sc-step-desc">来自开发商推荐/政府招标/中介渠道/市场拓展的项目线索统一录入钉钉项目库，悟空<strong>自动按区域/业态/规模/紧迫程度分类打标</strong>，形成线索漏斗看板；负责人随时掌握项目机会储备数量和质量，不再依赖个人Excel。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉待办</span><span class="sc-tag sc-tag-out">→ 项目线索统一管理</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">踏勘</div><div class="sc-step-name">现场<br>勘察记录</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">踏勘清单数字化 · 现场照片+评分一次采集完毕</div>
+              <div class="sc-step-desc">投拓专员按标准踏勘清单完成现场勘察（小区规模/设施现状/管理现状/竞品情况/周边配套），每项拍照+评分录入钉钉表单，<strong>踏勘报告自动汇总生成</strong>；历史踏勘记录随时可查，供内部评估对比参考，无需重新整理材料。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉表单</span><span class="sc-tag sc-tag-auto">报告自动汇总</span><span class="sc-tag sc-tag-out">→ 踏勘数据结构化存档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">分析</div><div class="sc-step-name">可行性<br>测算报告</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">AI辅助成本测算 · 可行性报告一键发起评审</div>
+              <div class="sc-step-desc">录入项目关键参数（户数/面积/费率/人员配置/硬件投入），悟空<strong>自动套用成本测算模型生成盈亏平衡分析</strong>，标注风险点（亏损场景/合规风险/人员缺口）；可行性报告在钉钉一键发起评审审批，管理层在线批注，决策依据完整留痕。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-out">→ 可行性报告在线存档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">谈判</div><div class="sc-step-name">合同<br>谈判签约</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">谈判要点钉钉留痕 · 悟空生成合同初稿 · 电子签约</div>
+              <div class="sc-step-desc">每轮谈判完成后在钉钉记录关键条款进展（费率/期限/边界责任/特殊约定），悟空调取标准物业服务合同模板<strong>自动生成含定制条款的合同初稿</strong>；法务在线审核批注，最终版本钉钉审批签署，电子合同自动归档；<strong>签约完成自动推送查验专员启动查验流程。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-auto">签约后触发查验</span><span class="sc-tag sc-tag-out">→ 合同全程可追溯</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">进场</div><div class="sc-step-name">进场<br>准备协调</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">进场任务清单自动生成 · 多部门倒排协同</div>
+              <div class="sc-step-desc">查验完成后，悟空基于进场日期<strong>自动生成倒排任务清单</strong>，分发至各部门：人员招募（HR）/ 系统账号开通（IT）/ 物料采购（行政）/ 客户信息录入（品质）/ 对公账户开设（财务）；各部门进展对投拓负责人实时可见，<strong>确保按期高质量进场。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">倒排任务自动分发</span><span class="sc-tag sc-tag-out">→ 多部门协同可视化</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>线索录入打标 → 现场踏勘数字化采集 → AI辅助可行性测算评审 → 合同谈判留痕签约触发查验 → 进场任务自动分发多部门协同。<strong>投拓从"个人Excel+口头汇报"升级为"项目全程在线管理"，</strong>每个项目机会的评估依据、决策过程、进场节奏完整留存，组织拓展能力持续积累。</div>
+        </div>
+      </div>
+
+      <!-- 投拓 · 查验专员 -->
+      <div id="sc-ops-lz" class="sc-view">
+        <div class="sc-lead">查验专员负责新项目进场前的移交查验，包括设施设备、业主档案、财务往来、人员信息的全面核查。借助钉钉实现查验清单数字化、问题整改追踪、移交确认留痕，确保进场前风险充分暴露，移交节点清晰有记录。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">启动</div><div class="sc-step-name">查验计划<br>制定分工</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">签约自动触发查验 · 标准清单生成 · 专项分工</div>
+              <div class="sc-step-desc">投拓签约完成后系统<strong>自动触发查验任务</strong>，查验专员在钉钉生成本项目标准查验清单（公区设施/设备机房/档案资料/财务台账/人员信息/合同清单），按专项分工至各查验人员并设定截止时间，查验计划同步所有参与方，无需口头通知。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉待办</span><span class="sc-tag sc-tag-auto">投拓签约自动触发</span><span class="sc-tag sc-tag-out">→ 查验任务自动分工</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">现场</div><div class="sc-step-name">设施<br>逐项查验</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">按区域逐项拍照打分 · 重大问题即时上报</div>
+              <div class="sc-step-desc">查验人员按清单逐项核查（外立面/公区/停车场/设备机房/消防弱电/绿化），每项<strong>拍照+评分+备注录入钉钉表单</strong>；发现重大问题（设备缺失/安全隐患/违规建筑）即时在钉钉创建问题工单并推送查验负责人，不遗漏、不依赖记忆，查验进度对负责人实时可见。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉表单</span><span class="sc-tag sc-tag-out">→ 查验记录结构化存档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">核查</div><div class="sc-step-name">档案财务<br>资料核查</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">业主档案/历史欠费/合同台账 · 差异逐条标注</div>
+              <div class="sc-step-desc">核查移交方提供的业主档案完整性（住户信息/车位/装修档案）、历史账款（收缴情况/欠费台账/诉讼情况）、原有合同（供应商/外包/设备维保），<strong>差异项逐条在钉钉标注并要求移交方书面说明</strong>；财务往来数据由财务专员在线确认签字，证据链完整，进场后无法被推诿。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉表单</span><span class="sc-tag sc-tag-out">→ 移交差异有据可查</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">整改</div><div class="sc-step-name">问题整改<br>追踪</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">查验问题清单推送业主方 · 超期自动升级</div>
+              <div class="sc-step-desc">查验结束后，悟空自动汇总全部问题清单（按严重程度分类），推送给业主方并设定整改截止时间；<strong>超期未整改自动推送升级提醒至投拓负责人和管理层</strong>；业主方完成整改后在钉钉提交整改凭证，查验专员远程或现场确认，问题逐条关闭，整改率全程可视。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">超期自动升级</span><span class="sc-tag sc-tag-out">→ 整改进度全程可视</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">移交</div><div class="sc-step-name">移交确认<br>正式进场</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">查验结论报告在线签署 · 自动触发进场流程</div>
+              <div class="sc-step-desc">全部问题整改完成（或遗留问题书面约定责任方）后，查验结论报告在钉钉由<strong>双方负责人在线签署确认</strong>，明确移交日期和遗留事项；签署完成<strong>自动触发投拓专员发起进场协调</strong>，品质/IT/HR/财务等部门同步收到进场启动通知，正式开启物业服务。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-auto">签署后触发进场启动</span><span class="sc-tag sc-tag-out">→ 移交节点留痕</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>签约自动触发查验 → 清单分工在线协同 → 现场逐项拍照存档 → 档案财务差异标注 → 整改追踪超期升级 → 双方签字移交触发进场。<strong>查验从"人跑现场+纸质清单"升级为"数字化留痕、问题可追溯"，</strong>每个移交节点清晰有记录，进场风险显著降低。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== IT部门 ===== -->
+    <div id="cat-it" class="sc-cat-view">
+      <div class="sc-roles">
+        <div class="sc-role-btn active" onclick="showRole('sc-it-ops')">🧩 产品经理</div>
+        <div class="sc-role-btn" onclick="showRole('sc-it-pm')">💻 研发工程师</div>
+      </div>
+
+      <!-- IT · 产品经理 -->
+      <div id="sc-it-ops" class="sc-view active">
+        <div class="sc-lead">产品经理是IT项目从"业务痛点"到"功能上线"的全链路推进者，覆盖需求分析、PRD撰写、原型设计、需求评审、UAT验收到数据复盘的完整产品生命周期。借助钉钉+悟空AI将需求沟通、评审协作、测试跟踪数字化，减少跨部门沟通成本，每个版本的需求决策依据完整留存。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">需求</div><div class="sc-step-name">需求收集<br>+PRD撰写</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">多渠道需求汇入 · 悟空AI辅助撰写PRD</div>
+              <div class="sc-step-desc">业务方通过钉钉提交需求（业务痛点/用户反馈/数据洞察），悟空<strong>自动按模块/优先级分类形成需求看板</strong>；PM在钉钉文档中，悟空AI辅助根据业务描述补全需求背景/场景角色/功能逻辑/验收标准，PRD起草效率提升60%；需求版本变更记录自动追踪，决策历史不再靠邮件往来找上下文。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">钉钉文档</span><span class="sc-tag sc-tag-out">→ 需求池结构化管理</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">设计</div><div class="sc-step-name">原型设计<br>版本管理</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">原型版本知识库统一管理 · 多方按权限查阅</div>
+              <div class="sc-step-desc">PM在原型工具（Figma/Axure）完成交互设计后，<strong>原型链接+标注说明+变更日志统一存入钉钉知识库</strong>，按版本号管理；研发/测试/业务方按权限查阅最新版本，避免研发拿到过期稿；业务方反馈在知识库评论区留存，设计决策有讨论记录可追溯。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉知识库</span><span class="sc-tag sc-tag-out">→ 原型版本有序管理</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">评审</div><div class="sc-step-name">需求评审<br>+结论存档</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">评审会AI听记 · 行动项自动分发 · 版本冻结</div>
+              <div class="sc-step-desc">发起钉钉需求评审会议，开启AI听记实时转录，评审中争议点即时记录；会后AI<strong>自动提取评审结论和行动项</strong>（研发工作量评估/设计调整/业务确认事项），推送至各责任人钉钉待办；需求冻结状态和版本号在文档中更新标注，<strong>防止随意改需求导致返工。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉 AI 听记</span><span class="sc-tag sc-tag-auto">行动项自动分发</span><span class="sc-tag sc-tag-out">→ 评审结论留痕版本冻结</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">验收</div><div class="sc-step-name">UAT<br>验收</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">按PRD验收标准逐条确认 · 缺陷追踪至关闭</div>
+              <div class="sc-step-desc">研发提测后，PM按PRD中的验收标准在钉钉<strong>逐条确认功能表现</strong>（含边界场景/异常处理/权限控制）；发现不符合预期的问题在缺陷看板提单（含截图/复现步骤/严重程度），分配至对应研发；修复后PM确认关闭，<strong>UAT通过率达标才发起上线审批</strong>，质量有门槛。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉待办</span><span class="sc-tag sc-tag-out">→ 缺陷全程追踪至关闭</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">复盘</div><div class="sc-step-name">数据<br>复盘迭代</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">上线后数据自动汇总 · 驱动下版本迭代方向</div>
+              <div class="sc-step-desc">上线后N天，悟空自动汇总功能核心指标（使用率/完成率/错误率/用户反馈），生成<strong>上线效果报告推送PM和业务方</strong>；PM基于数据分析输出版本复盘（达标/未达标/改进方向），复盘结论录入钉钉知识库，驱动需求池优化排期，形成<strong>"上线→数据→迭代"</strong>的持续循环。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-ding">AI 表格</span><span class="sc-tag sc-tag-out">→ 数据驱动下版本迭代</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>需求汇入→悟空辅助PRD→原型知识库版本管理→AI听记评审行动项分发→UAT逐条验收→数据复盘驱动迭代。<strong>产品管理从"Word文档+微信对齐"升级为"全链路在线协作"，</strong>需求决策可追溯，版本迭代有数据驱动，功能质量有验收保障。</div>
+        </div>
+      </div>
+
+      <!-- IT · 研发工程师 -->
+      <div id="sc-it-pm" class="sc-view">
+        <div class="sc-lead">研发工程师负责技术方案设计、代码开发、测试、发布上线到线上监控的完整交付链路。借助钉钉将开发协作、缺陷追踪、发布审批数字化，开发进度对PM和业务方透明可见，每次发布的变更内容、影响范围、风险预案完整记录。</div>
+        <div class="sc-steps">
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">设计</div><div class="sc-step-name">技术方案<br>评审</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">技术设计文档知识库沉淀 · 技术评审AI听记</div>
+              <div class="sc-step-desc">需求评审通过后，研发在钉钉知识库撰写技术设计文档（架构设计/数据模型/接口规范/依赖风险），在线发起技术评审会议；<strong>AI听记记录评审讨论和结论</strong>，技术方案变更均留痕；工作量拆解后形成Sprint任务列表，在钉钉项目管理看板推送至各研发成员。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉知识库+AI听记</span><span class="sc-tag sc-tag-out">→ 技术方案版本可追溯</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">开发</div><div class="sc-step-name">任务看板<br>进度透明</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">Sprint任务看板管理 · 开发进度对PM实时可见</div>
+              <div class="sc-step-desc">Sprint任务在钉钉项目看板管理（待开发/开发中/待测试/已完成），研发每日更新任务进度；<strong>PM和业务方随时查看开发进度</strong>，不用每天追问"做完了吗"；代码提交关联任务ID，PR评审意见结构化记录，评审通过后合并，代码变更有完整追踪链。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉项目管理</span><span class="sc-tag sc-tag-out">→ 开发进度实时透明</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">测试</div><div class="sc-step-name">测试<br>+缺陷管理</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">移交测试留痕 · 缺陷看板双向追踪</div>
+              <div class="sc-step-desc">研发自测完成后在钉钉<strong>正式移交测试</strong>（附自测用例+通过截图）；测试发现Bug在缺陷看板提单（含复现步骤/截图/优先级），自动分配至对应研发修复；研发修复后测试复验确认关闭；<strong>缺陷趋势（遗留数/修复率/严重缺陷数）实时可见</strong>，测试质量数据驱动上线决策。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉待办</span><span class="sc-tag sc-tag-auto">缺陷自动分配</span><span class="sc-tag sc-tag-out">→ 测试质量数据化</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">发布</div><div class="sc-step-name">发布审批<br>+上线</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">发布申请在钉钉审批 · 上线通知自动推送</div>
+              <div class="sc-step-desc">测试通过+PM UAT确认后，研发在钉钉发起发布申请（含<strong>变更说明/影响范围/回滚方案/风险评估</strong>），相关负责人在线审批；审批通过后执行发布，完成通知自动推送PM/业务方/测试；紧急回滚时回滚流程同样走钉钉审批，操作有记录，<strong>责任清晰不甩锅。</strong></div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ding">钉钉审批</span><span class="sc-tag sc-tag-auto">发布通知自动推送</span><span class="sc-tag sc-tag-out">→ 发布过程有完整文档</span></div>
+            </div>
+          </div>
+          <div class="sc-step-gap">↓</div>
+          <div class="sc-step">
+            <div class="sc-step-left"><div class="sc-step-time">监控</div><div class="sc-step-name">线上监控<br>+数据复盘</div></div>
+            <div class="sc-step-right">
+              <div class="sc-step-title">异常自动告警 · 参与复盘沉淀技术经验</div>
+              <div class="sc-step-desc">上线后持续监控关键指标（接口错误率/响应时间/核心流程成功率），<strong>异常超阈值自动告警推送研发和PM</strong>；参与PM组织的版本复盘（AI听记），技术侧问题（性能瓶颈/架构缺陷/技术债务）录入下期排期；<strong>经验教训沉淀至钉钉知识库</strong>，避免同类问题重复出现，组织技术能力持续积累。</div>
+              <div class="sc-tags"><span class="sc-tag sc-tag-ai">悟空AI</span><span class="sc-tag sc-tag-auto">异常自动告警</span><span class="sc-tag sc-tag-out">→ 经验沉淀组织知识库</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sc-loop-box">
+          <div class="sc-loop-icon">🔄</div>
+          <div class="sc-loop-text"><strong>闭环收口：</strong>技术方案评审留痕 → 开发任务看板进度透明 → 测试缺陷双向追踪 → 发布审批+通知 → 线上监控告警 → 复盘经验沉淀知识库。<strong>研发交付从"黑盒开发+口头同步"升级为"全链路可见可追溯"，</strong>每个版本的决策、变更、质量数据完整留存，持续迭代有数据基础和经验积累。</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
   <!-- ===== SECTION: 实施路径 ===== -->
   <div id="timeline" class="section">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
@@ -980,6 +1840,20 @@ function showSection(id) {
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   event.target.classList.add('active');
+}
+function showCat(catId) {
+  document.querySelectorAll('#breakdown .sc-cat-view').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sc-cat-btn').forEach(t => t.classList.remove('active'));
+  document.getElementById(catId).classList.add('active');
+  event.target.classList.add('active');
+}
+function showRole(id) {
+  var btn = event.target;
+  var cat = btn.closest('.sc-cat-view');
+  cat.querySelectorAll('.sc-view').forEach(s => s.classList.remove('active'));
+  cat.querySelectorAll('.sc-role-btn').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
 }
 </script>
 </body>
